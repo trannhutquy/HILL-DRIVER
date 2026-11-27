@@ -1,9 +1,11 @@
 <!DOCTYPE html>
-<html>
+<html lang="vi">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#4F46E5">
+  <title>Hill Driver – Tính tiền xe đo ngoài</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#B4472E">
+  <meta name="description" content="Hill Driver – sổ tay tính tiền xe đo ngoài: nhanh, offline, tiện cho tài xế.">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -152,11 +154,20 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,600&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,600&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
   <style>
+    :root {
+      /* Bảng tay / giấy báo: trung tính, ấm, không tím neon */
+      --paper: #F5F3ED;
+      --card: #FFFFFF;
+      --hairline: rgba(15, 23, 42, .11);
+      --ink: #18212D;
+      --accent: #B4472E;     /* đất gạch / dấu son */
+      --accent-dark: #8E3524;
+    }
     * { box-sizing: border-box; }
     html, body {
       font-family: 'Plus Jakarta Sans', 'Be Vietnam Pro', 'Segoe UI', Arial, sans-serif;
-      background: linear-gradient(160deg, #EEF2FF 0%, #E4E9FE 38%, #FFFFFF 100%);
-      background-attachment: fixed;
+      background: var(--paper);
+      color: var(--ink);
       margin: 0;
       padding: 0;
       overflow-x: hidden;
@@ -169,6 +180,8 @@
       align-items: flex-start;
       min-height: 100vh;
     }
+    :focus-visible { outline: 3px solid rgba(180,71,46,.40); outline-offset: 2px; }
+    button, [role="button"], input, select, a { touch-action: manipulation; }
     /* ===== HIỆU ỨNG CHUYỂN ĐỘNG DÙNG CHUNG ===== */
     @keyframes fadeSlideUp {
       from { opacity: 0; transform: translateY(16px); }
@@ -191,15 +204,27 @@
       0%   { background-position: -300px 0; }
       100% { background-position: 300px 0; }
     }
+    /* Nền giấy cũ / bảng tay, chỉ là texture mỏng — không phải blur hay glass */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      opacity: .16;
+      background-image: repeating-linear-gradient(0deg, transparent 0 3px, rgba(15,23,42,.028) 3px 4px);
+    }
+    /* Bỏ gradient nền xanh tím bao quanh app */
+    body { background: var(--paper); }
     .card {
-      background: #fff;
+      background: var(--card);
       margin-top: 40px;
       margin-bottom: 40px;
       padding: 32px;
       border-radius: 26px;
-      box-shadow: 0 4px 24px rgba(67,56,202,0.10), 0 1px 3px rgba(0,0,0,0.04);
-      border-top: 4px solid;
-      border-image: linear-gradient(90deg, #4F46E5, #818CF8) 1;
+      box-shadow: 0 2px 0 rgba(15,23,42,.05), 0 10px 30px rgba(15,23,42,.07);
+      border-top: 1px solid var(--hairline);
+      border-image: none;
       width: 100%;
       max-width: 460px;
       transition: background 0.25s ease, color 0.25s ease, box-shadow 0.3s ease, transform 0.3s ease;
@@ -482,25 +507,25 @@
     button {
       width: 100%;
       padding: 13px;
-      background: linear-gradient(135deg, #6366F1, #4338CA);
+      background: var(--accent);
       color: #fff;
       border: none;
-      border-radius: 18px;
+      border-radius: 12px;
       font-size: 16px;
       font-weight: 600;
       letter-spacing: 0.1px;
       cursor: pointer;
-      box-shadow: 0 4px 14px rgba(67,56,202,0.30);
+      box-shadow: 0 1px 0 rgba(0,0,0,.08);
       transition: background 0.2s, transform 0.15s ease, box-shadow 0.2s ease;
     }
     button:hover {
-      background: linear-gradient(135deg, #A5B4FC, #4F46E5);
+      background: var(--accent-dark);
       transform: translateY(-1px);
-      box-shadow: 0 6px 18px rgba(67,56,202,0.4);
+      box-shadow: 0 2px 0 rgba(0,0,0,.10);
     }
-    button:active { transform: translateY(0) scale(0.98); }
+    button:active { transform: translateY(0) scale(0.99); }
     button:disabled {
-      background: #C7D2FE;
+      background: #b9b4ad;
       box-shadow: none;
       transform: none;
       cursor: not-allowed;
@@ -518,13 +543,23 @@
       color: #555;
       margin-top: 8px;
     }
-    .switch-text a {
-      color: #4F46E5;
+    .switch-text a, .switch-text button {
+      color: var(--accent);
       cursor: pointer;
       font-weight: 600;
       text-decoration: none;
     }
-    .switch-text a:hover { text-decoration: underline; }
+    .switch-text button {
+      width: auto;
+      padding: 0;
+      background: none;
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+      font-family: inherit;
+      font-size: inherit;
+    }
+    .switch-text a:hover, .switch-text button:hover { text-decoration: underline; background: none; transform: none; }
     .topbar {
       display: flex;
       justify-content: space-between;
@@ -1861,8 +1896,19 @@
     .secondary-btn:hover { background: #e2e8f0; }
 
     /* ===== DARK MODE ===== */
-    body.dark { background: linear-gradient(160deg, #13102A 0%, #15112E 100%); }
-    body.dark .card { background: #181231; color: #d7dbe0; box-shadow: 0 4px 20px rgba(0,0,0,0.5); border-image: linear-gradient(90deg, #A5B4FC, #4F46E5) 1; }
+    body.dark {
+      --paper: #14161A;
+      --card: #1D2026;
+      --hairline: rgba(255,255,255,.10);
+      --ink: #E8EAED;
+      background: var(--paper);
+      color: var(--ink);
+    }
+    body.dark::before {
+      opacity: .10;
+      background-image: repeating-linear-gradient(0deg, transparent 0 3px, rgba(255,255,255,.035) 3px 4px);
+    }
+    body.dark .card { background: var(--card); color: #d7dbe0; box-shadow: 0 2px 0 rgba(0,0,0,.35), 0 10px 30px rgba(0,0,0,.35); border-image: none; }
     body.dark .brand-header .brand-name { background: linear-gradient(90deg, #A5B4FC, #B4A9FF); -webkit-background-clip: text; background-clip: text; }
     body.dark h2, body.dark h3 { color: #A5B4FC; }
     body.dark label { color: #b7bfc9; }
@@ -2525,6 +2571,104 @@
     body.dark #loadingCard::after { background: radial-gradient(circle, rgba(129,140,248,.13), rgba(129,140,248,0) 68%); }
     body.dark .splash-logo-wrap::after { background: linear-gradient(90deg, transparent, rgba(255,255,255,.18), transparent); }
 
+    /* ===== GIAO DIỆN SỔ TAY TUYẾN ĐÈO — bỏ lớp neon/shimmer/glow ===== */
+    /* Bo gọn lại, dùng màu giấy - mực - dấu son thay cho tím neon */
+    .card, .splash-logo-wrap { border-radius: 14px; }
+    input[type="text"], input[type="password"], input[type="number"], select {
+      border-radius: 10px;
+      border-color: var(--hairline);
+    }
+    input:focus, select:focus, textarea:focus {
+      transform: none;
+      box-shadow: 0 0 0 3px rgba(180,71,46,.10);
+    }
+    .weather-badge, .slide-btn, .cancel-order-btn { border-radius: 12px; }
+    h2, h3, .brand-header .brand-name, .splash-brand-title, .splash-name {
+      color: #1E2A38;
+      background: none;
+      -webkit-text-fill-color: currentColor;
+      letter-spacing: 0;
+    }
+    h2 { font-size: 22px; }
+    .splash-brand-title { font-size: 18px; font-weight: 700; letter-spacing: .01em; }
+    .splash-brand-subtitle { font-size: 11px; letter-spacing: .06em; }
+    .splash-brand-line { background: var(--hairline); }
+    .splash-brand-line::after { background: var(--accent); animation: none; width: 100%; }
+    .splash-brand-stage::before,
+    .splash-brand-stage::after,
+    .splash-logo-wrap::after,
+    .splash-brand-stage .splash-logo-wrap::before { display: none; }
+    .splash-logo-wrap {
+      box-shadow: 0 1px 0 rgba(15,23,42,.06);
+      border-color: var(--hairline);
+      background: var(--card);
+      animation: none;
+    }
+    .splash-logo-wrap img { filter: none; }
+    .splash-mark { border-radius: 12px; background: var(--accent); box-shadow: none; animation: none; }
+    .splash-bar { background: var(--hairline); box-shadow: none; }
+    .splash-bar-fill { background: var(--accent); box-shadow: none; animation: none; width: 100%; }
+    button:not(:disabled) { will-change: auto; }
+    button:not(:disabled):hover { animation: none; }
+    button, a, .nav-btn { -webkit-tap-highlight-color: transparent; }
+    .reload-app-btn {
+      background: #2B3A4A;
+      box-shadow: 0 2px 6px rgba(15,23,42,.18);
+    }
+    .reload-app-btn:hover { background: #1E2A38; transform: none; }
+    .reload-app-btn:active { transform: scale(.95); }
+    #bottomNav, #adminBottomNav {
+      background: var(--card);
+      border-top-color: var(--hairline);
+      box-shadow: 0 -1px 0 rgba(15,23,42,.04);
+    }
+    .nav-btn.active {
+      color: var(--accent);
+      border-top-color: var(--accent);
+      background: none;
+      animation: none;
+    }
+    .nav-btn:hover:not(.active) { color: var(--accent); background: rgba(180,71,46,.05); transform: none; }
+    .price-box { background: rgba(180,71,46,.055); border-color: rgba(180,71,46,.18); }
+    .price-box.pulse { animation: none; }
+    .price-box .value, .price-edit-link, .weather-temp { color: var(--accent); }
+    .weather-badge, .rain-mode-btn, .qr-toggle-btn {
+      background: var(--card);
+      border-color: var(--hairline);
+      box-shadow: none;
+    }
+    .rain-mode-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      box-shadow: none;
+    }
+    .slide-btn { background: rgba(180,71,46,.07); border-color: rgba(180,71,46,.18); }
+    .slide-btn-fill { background: var(--accent); border-radius: 12px; }
+    .slide-btn-label, .slide-btn-handle { color: var(--accent); }
+    .result { background: #F2F6F1; border-color: #CBDACB; box-shadow: none; }
+    .result .total { color: #2E6B4F; }
+    .share-btn { background: #2B3A4A; color: #fff; box-shadow: none; }
+    .share-btn:hover { background: #1E2A38; }
+
+    /* Dark mode: cùng chất liệu, không tím neon */
+    body.dark h2, body.dark h3,
+    body.dark .brand-header .brand-name,
+    body.dark .splash-brand-title,
+    body.dark .splash-name { color: #ECEFF2; background: none; -webkit-text-fill-color: currentColor; }
+    body.dark .splash-logo-wrap { background: var(--card); border-color: var(--hairline); box-shadow: none; }
+    body.dark .splash-brand-line { background: var(--hairline); }
+    body.dark .weather-badge, body.dark .rain-mode-btn, body.dark .qr-toggle-btn {
+      background: var(--card); border-color: var(--hairline);
+    }
+    body.dark .slide-btn { background: rgba(214,120,92,.12); border-color: rgba(214,120,92,.28); }
+    body.dark .slide-btn-label, body.dark .slide-btn-handle, body.dark .price-box .value { color: #E3977F; }
+    body.dark .slide-btn-fill { background: #9E412C; }
+    body.dark .price-box { background: rgba(214,120,92,.08); border-color: rgba(214,120,92,.2); }
+    body.dark .result { background: #1A2620; border-color: #2E4536; box-shadow: none; }
+    body.dark .result .total { color: #8FD1A2; }
+    body.dark .reload-app-btn { background: #39434E; }
+    body.dark .nav-btn.active { color: #E3977F; border-top-color: #E3977F; background: none; }
+
     /* Giảm chuyển động nếu người dùng bật Reduce Motion */
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
@@ -2539,34 +2683,34 @@
 </head>
 <body>
   <!-- ================= LOADING (kiểm tra phiên đăng nhập) ================= -->
-  <div class="card" id="loadingCard">
+  <div class="card" id="loadingCard" role="main">
     <div class="splash-brand-stage">
-      <div class="splash-logo-wrap"><img class="logo-light" src="assets/logo-light.png" alt="Hill Drivell"><img class="logo-dark" src="assets/logo-dark.png" alt="Hill Drivell"></div>
-      <div class="splash-brand-title">HILL DRIVER</div>
-      <div class="splash-brand-subtitle">XE ĐO NGOÀI • DI CHUYỂN THÔNG MINH</div>
+      <div class="splash-logo-wrap"><img class="logo-light" src="assets/logo-light.png" alt="Hill Driver"><img class="logo-dark" src="assets/logo-dark.png" alt="Hill Driver"></div>
+      <div class="splash-brand-title">Hill Driver</div>
+      <div class="splash-brand-subtitle">Sổ tay tính tiền xe đo ngoài</div>
       <div class="splash-brand-line"></div>
     </div>
     <div class="splash-bar"><div class="splash-bar-fill"></div></div>
-    <div class="center-loading">Đang kiểm tra đăng nhập...</div>
+    <div class="center-loading">Đang chuẩn bị sổ chuyến...</div>
   </div>
 
   <!-- ================= LOGIN CARD ================= -->
-  <div class="card hidden" id="loginCard">
-    <div class="brand-header"><img class="brand-logo logo-light" src="assets/logo-light.png" alt="Hill Drivell"><img class="brand-logo logo-dark" src="assets/logo-dark.png" alt="Hill Drivell"></div>
-    <h2>Đăng Nhập</h2>
+  <div class="card hidden" id="loginCard" role="main">
+    <div class="brand-header"><img class="brand-logo logo-light" src="assets/logo-light.png" alt="Hill Driver"><img class="brand-logo logo-dark" src="assets/logo-dark.png" alt="Hill Driver"></div>
+    <h2>Đăng nhập</h2>
     <div class="error" id="loginError"></div>
     <label>Tên đăng nhập</label>
     <input type="text" id="loginUsername" placeholder="Nhập tên đăng nhập" style="margin-bottom:16px;">
     <label>Mật khẩu</label>
     <input type="password" id="loginPassword" placeholder="Nhập mật khẩu" style="margin-bottom:16px;">
     <button id="loginBtn" onclick="doLogin()">Đăng nhập</button>
-    <div class="switch-text">Chưa có tài khoản? <a onclick="showLogin('register')">Đăng ký ngay</a></div>
+    <div class="switch-text">Chưa có tài khoản? <button type="button" onclick="showLogin('register')">Đăng ký ngay</button></div>
   </div>
 
   <!-- ================= REGISTER CARD ================= -->
-  <div class="card hidden" id="registerCard">
-    <div class="brand-header"><img class="brand-logo logo-light" src="assets/logo-light.png" alt="Hill Drivell"><img class="brand-logo logo-dark" src="assets/logo-dark.png" alt="Hill Drivell"></div>
-    <h2>Đăng Ký Tài Khoản</h2>
+  <div class="card hidden" id="registerCard" role="main">
+    <div class="brand-header"><img class="brand-logo logo-light" src="assets/logo-light.png" alt="Hill Driver"><img class="brand-logo logo-dark" src="assets/logo-dark.png" alt="Hill Driver"></div>
+    <h2>Tạo tài khoản</h2>
     <div class="error" id="registerError"></div>
     <label>Họ tên</label>
     <input type="text" id="regFullName" placeholder="Nhập họ tên" style="margin-bottom:16px;">
@@ -2577,11 +2721,11 @@
     <label>Nhập lại mật khẩu</label>
     <input type="password" id="regPassword2" placeholder="Nhập lại mật khẩu" style="margin-bottom:16px;">
     <button id="registerBtn" onclick="doRegister()">Đăng ký</button>
-    <div class="switch-text">Đã có tài khoản? <a onclick="showLogin('login')">Đăng nhập</a></div>
+    <div class="switch-text">Đã có tài khoản? <button type="button" onclick="showLogin('login')">Đăng nhập</button></div>
   </div>
 
   <!-- ================= ADMIN SHELL (chỉ hiện khi đăng nhập bằng tài khoản ADMIN) ================= -->
-  <div class="card hidden" id="adminShell">
+  <div class="card hidden" id="adminShell" role="main">
     <!-- Sidebar: chỉ hiện trên laptop/desktop. Điện thoại vẫn dùng thanh tab dưới cùng. -->
     <aside class="admin-sidebar" aria-label="Điều hướng quản trị">
       <div class="admin-sidebar-brand">
@@ -2616,7 +2760,7 @@
     </aside>
 
     <div class="admin-main">
-      <div class="brand-header"><img class="brand-logo logo-light" src="assets/logo-light.png" alt="Hill Drivell"><img class="brand-logo logo-dark" src="assets/logo-dark.png" alt="Hill Drivell"></div>
+      <div class="brand-header"><img class="brand-logo logo-light" src="assets/logo-light.png" alt="Hill Driver"><img class="brand-logo logo-dark" src="assets/logo-dark.png" alt="Hill Driver"></div>
       <div class="topbar">
         <span class="topbar-brand">Quản trị hệ thống — <b id="adminUserName"></b></span>
         <button type="button" onclick="doLogout()" style="width:auto;padding:6px 14px;">Đăng xuất</button>
@@ -2873,7 +3017,7 @@
   </div>
 
   <!-- ================= APP SHELL (sau khi đăng nhập) ================= -->
-  <div id="appShell" class="hidden">
+  <div id="appShell" class="hidden" role="main">
 
     <!-- ---- THANH THƯƠNG HIỆU (hiện xuyên suốt mọi tab) ---- -->
     <div class="app-topbrand">
@@ -3033,7 +3177,7 @@
 
       <div class="profile-block">
         <div class="avatar-wrap" onclick="document.getElementById('avatarInput').click()">
-          <img id="avatarImg" class="avatar-img hidden" src="">
+          <img id="avatarImg" class="avatar-img hidden" src="" alt="Ảnh đại diện">
           <div id="avatarPlaceholder" class="avatar-placeholder">+</div>
           <div class="avatar-badge">Đổi ảnh</div>
         </div>
@@ -3537,7 +3681,7 @@
       <span>TỔNG CỘNG</span><span id="pdfTotal"></span>
     </div>
     <div id="pdfQrBox" style="text-align:center; margin-top:18px;">
-      <img id="pdfQrImage" style="width:170px; height:170px;" crossorigin="anonymous">
+      <img id="pdfQrImage" style="width:170px; height:170px;" crossorigin="anonymous" alt="Mã QR thanh toán">
       <div style="font-size:11px; color:#888; margin-top:4px;">Quét mã để chuyển khoản</div>
     </div>
     <div style="text-align:center; font-size:11px; color:#aaa; margin-top:16px;">Cảm ơn quý khách!</div>
@@ -3568,7 +3712,7 @@
     const ONBOARD_KEY = 'taxiapp_onboarded';
     // Phiên bản app hiển thị ở tab Cài đặt. Mỗi lần phát hành bản mới, tăng số này
     // ĐỒNG THỜI với VERSION trong sw.js để người dùng nhận được bản cập nhật.
-    const APP_VERSION = 'v13';
+    const APP_VERSION = 'v14';
     const fieldCoords = { origin: null, destination: null };
     // Tải trước để bấm "Tính tiền" nhanh hơn:
     // - prefetchedGeo: toạ độ đã tìm sẵn trong lúc người dùng đang gõ địa chỉ
