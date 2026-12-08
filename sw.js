@@ -6,7 +6,7 @@
  * - Ô bản đồ (tile.openstreetmap.org): lưu lại, vùng đã xem lần sau hiện ngay, không cần tải lại.
  * - Lệnh gọi API Apps Script (POST), tìm địa chỉ, đường đi, thời tiết, QR: KHÔNG can thiệp, luôn đi thẳng ra mạng.
  */
-const VERSION = 'v18';
+const VERSION = 'v20';
 const SHELL_CACHE = 'hd-shell-' + VERSION;
 const CDN_CACHE = 'hd-cdn-' + VERSION;
 const TILE_CACHE = 'hd-tiles-v1'; // không gắn VERSION: ô bản đồ ít đổi, không cần xoá mỗi lần cập nhật app
@@ -109,10 +109,22 @@ function tileFirst(event) {
   });
 }
 
+// Trang gọi để biết bản đang chạy / ép bản mới kích hoạt ngay (nút "Cập nhật" ở tab Cài đặt)
+self.addEventListener('message', function (event) {
+  var d = event.data;
+  if (d === 'GET_VERSION') {
+    if (event.ports && event.ports[0]) event.ports[0].postMessage(VERSION);
+  } else if (d === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+});
+
 self.addEventListener('fetch', function (event) {
   var req = event.request;
   if (req.method !== 'GET') return; // POST tới Apps Script đi thẳng ra mạng
   var url = new URL(req.url);
+  // Luôn lấy sw.js mới nhất từ mạng (để kiểm tra bản cập nhật không bị đọc nhầm bản đã lưu)
+  if (url.origin === self.location.origin && /\/sw\.js$/.test(url.pathname)) return;
 
   if (url.origin === self.location.origin) {
     if (req.mode === 'navigate') {

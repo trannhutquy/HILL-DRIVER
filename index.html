@@ -1895,20 +1895,144 @@
     }
     .secondary-btn:hover { background: #e2e8f0; }
 
-    /* ===== DARK MODE ===== */
+    /* ===== DARK MODE: BẦU TRỜI SAO ===== */
     body.dark {
-      --paper: #14161A;
-      --card: #1D2026;
+      --paper: #050816;
+      --card: #0e1330;
       --hairline: rgba(255,255,255,.10);
       --ink: #E8EAED;
-      background: var(--paper);
+      background: transparent;
       color: var(--ink);
     }
+    html:has(body.dark) { background: #050816; }
+    /* Lớp 1: nền trời (gradient đêm + dải tinh vân mờ) + sao nhỏ đứng yên */
     body.dark::before {
-      opacity: .10;
-      background-image: repeating-linear-gradient(0deg, transparent 0 3px, rgba(255,255,255,.035) 3px 4px);
+      opacity: 1;
+      background-image:
+        radial-gradient(0.9px 0.9px at 123px 54px, rgba(226,232,255,0.57) 0, rgba(226,232,255,0.57) 55%, transparent 100%),
+        radial-gradient(0.9px 0.9px at 60px 196px, rgba(255,255,255,0.84) 0, rgba(255,255,255,0.84) 55%, transparent 100%),
+        radial-gradient(0.8px 0.8px at 184px 336px, rgba(226,232,255,0.49) 0, rgba(226,232,255,0.49) 55%, transparent 100%),
+        radial-gradient(0.7px 0.7px at 235px 36px, rgba(255,255,255,0.68) 0, rgba(255,255,255,0.68) 55%, transparent 100%),
+        radial-gradient(0.9px 0.9px at 336px 197px, rgba(255,255,255,0.62) 0, rgba(255,255,255,0.62) 55%, transparent 100%),
+        radial-gradient(0.9px 0.9px at 173px 240px, rgba(226,232,255,0.77) 0, rgba(226,232,255,0.77) 55%, transparent 100%),
+        radial-gradient(0.9px 0.9px at 370px 180px, rgba(255,255,255,0.75) 0, rgba(255,255,255,0.75) 55%, transparent 100%),
+        radial-gradient(0.6px 0.6px at 116px 206px, rgba(255,244,225,0.72) 0, rgba(255,244,225,0.72) 55%, transparent 100%),
+        radial-gradient(0.6px 0.6px at 35px 9px, rgba(255,255,255,0.63) 0, rgba(255,255,255,0.63) 55%, transparent 100%),
+        radial-gradient(0.8px 0.8px at 246px 198px, rgba(255,255,255,0.72) 0, rgba(255,255,255,0.72) 55%, transparent 100%),
+        radial-gradient(0.8px 0.8px at 108px 106px, rgba(255,255,255,0.80) 0, rgba(255,255,255,0.80) 55%, transparent 100%),
+        radial-gradient(0.9px 0.9px at 77px 305px, rgba(226,232,255,0.52) 0, rgba(226,232,255,0.52) 55%, transparent 100%),
+        radial-gradient(0.8px 0.8px at 287px 185px, rgba(255,244,225,0.60) 0, rgba(255,244,225,0.60) 55%, transparent 100%),
+        radial-gradient(0.9px 0.9px at 77px 289px, rgba(226,232,255,0.77) 0, rgba(226,232,255,0.77) 55%, transparent 100%),
+        radial-gradient(0.8px 0.8px at 3px 26px, rgba(255,255,255,0.67) 0, rgba(255,255,255,0.67) 55%, transparent 100%),
+        radial-gradient(0.6px 0.6px at 70px 296px, rgba(226,232,255,0.61) 0, rgba(226,232,255,0.61) 55%, transparent 100%),
+        radial-gradient(0.7px 0.7px at 209px 46px, rgba(255,244,225,0.67) 0, rgba(255,244,225,0.67) 55%, transparent 100%),
+        radial-gradient(0.8px 0.8px at 378px 115px, rgba(255,255,255,0.55) 0, rgba(255,255,255,0.55) 55%, transparent 100%),
+        radial-gradient(0.7px 0.7px at 360px 109px, rgba(255,255,255,0.48) 0, rgba(255,255,255,0.48) 55%, transparent 100%),
+        radial-gradient(0.8px 0.8px at 155px 328px, rgba(226,232,255,0.59) 0, rgba(226,232,255,0.59) 55%, transparent 100%),
+        radial-gradient(0.7px 0.7px at 35px 313px, rgba(226,232,255,0.72) 0, rgba(226,232,255,0.72) 55%, transparent 100%),
+        radial-gradient(0.7px 0.7px at 274px 94px, rgba(255,244,225,0.53) 0, rgba(255,244,225,0.53) 55%, transparent 100%),
+        radial-gradient(0.9px 0.9px at 55px 246px, rgba(255,255,255,0.48) 0, rgba(255,255,255,0.48) 55%, transparent 100%),
+        radial-gradient(0.8px 0.8px at 124px 74px, rgba(255,244,225,0.47) 0, rgba(255,244,225,0.47) 55%, transparent 100%),
+        radial-gradient(0.9px 0.9px at 101px 365px, rgba(226,232,255,0.52) 0, rgba(226,232,255,0.52) 55%, transparent 100%),
+        radial-gradient(0.7px 0.7px at 183px 84px, rgba(255,244,225,0.52) 0, rgba(255,244,225,0.52) 55%, transparent 100%),
+        radial-gradient(0.8px 0.8px at 350px 7px, rgba(255,255,255,0.82) 0, rgba(255,255,255,0.82) 55%, transparent 100%),
+        radial-gradient(0.8px 0.8px at 125px 267px, rgba(255,244,225,0.82) 0, rgba(255,244,225,0.82) 55%, transparent 100%),
+        radial-gradient(0.7px 0.7px at 311px 221px, rgba(255,255,255,0.82) 0, rgba(255,255,255,0.82) 55%, transparent 100%),
+        radial-gradient(0.6px 0.6px at 302px 308px, rgba(255,255,255,0.82) 0, rgba(255,255,255,0.82) 55%, transparent 100%),
+        radial-gradient(0.9px 0.9px at 229px 291px, rgba(255,255,255,0.78) 0, rgba(255,255,255,0.78) 55%, transparent 100%),
+        radial-gradient(0.7px 0.7px at 169px 10px, rgba(226,232,255,0.48) 0, rgba(226,232,255,0.48) 55%, transparent 100%),
+        radial-gradient(0.8px 0.8px at 241px 163px, rgba(255,244,225,0.69) 0, rgba(255,244,225,0.69) 55%, transparent 100%),
+        radial-gradient(0.7px 0.7px at 203px 282px, rgba(226,232,255,0.79) 0, rgba(226,232,255,0.79) 55%, transparent 100%),
+        radial-gradient(0.8px 0.8px at 332px 356px, rgba(255,244,225,0.72) 0, rgba(255,244,225,0.72) 55%, transparent 100%),
+        radial-gradient(0.7px 0.7px at 253px 241px, rgba(255,255,255,0.55) 0, rgba(255,255,255,0.55) 55%, transparent 100%),
+        radial-gradient(0.7px 0.7px at 69px 53px, rgba(255,244,225,0.55) 0, rgba(255,244,225,0.55) 55%, transparent 100%),
+        radial-gradient(0.7px 0.7px at 225px 287px, rgba(255,244,225,0.67) 0, rgba(255,244,225,0.67) 55%, transparent 100%),
+        radial-gradient(0.7px 0.7px at 378px 349px, rgba(255,255,255,0.57) 0, rgba(255,255,255,0.57) 55%, transparent 100%),
+        radial-gradient(0.7px 0.7px at 328px 269px, rgba(255,255,255,0.82) 0, rgba(255,255,255,0.82) 55%, transparent 100%),
+        radial-gradient(0.6px 0.6px at 7px 200px, rgba(255,244,225,0.78) 0, rgba(255,244,225,0.78) 55%, transparent 100%),
+        radial-gradient(0.9px 0.9px at 98px 151px, rgba(255,255,255,0.61) 0, rgba(255,255,255,0.61) 55%, transparent 100%),
+        radial-gradient(0.9px 0.9px at 112px 185px, rgba(226,232,255,0.57) 0, rgba(226,232,255,0.57) 55%, transparent 100%),
+        radial-gradient(0.9px 0.9px at 153px 241px, rgba(255,244,225,0.57) 0, rgba(255,244,225,0.57) 55%, transparent 100%),
+        radial-gradient(0.7px 0.7px at 159px 323px, rgba(255,255,255,0.57) 0, rgba(255,255,255,0.57) 55%, transparent 100%),
+        radial-gradient(0.9px 0.9px at 224px 65px, rgba(226,232,255,0.83) 0, rgba(226,232,255,0.83) 55%, transparent 100%),
+        radial-gradient(ellipse 70% 45% at 78% 8%, rgba(99,102,241,.20), transparent 70%),
+        radial-gradient(ellipse 60% 40% at 12% 92%, rgba(139,92,246,.16), transparent 70%),
+        radial-gradient(ellipse 90% 60% at 50% 105%, rgba(56,78,160,.22), transparent 70%),
+        linear-gradient(180deg, #03050f 0%, #080d26 45%, #121649 100%);
+      background-size:
+        380px 380px,
+        100% 100%, 100% 100%, 100% 100%, 100% 100%;
+      background-repeat: repeat, no-repeat, no-repeat, no-repeat, no-repeat;
     }
-    body.dark .card { background: var(--card); color: #d7dbe0; box-shadow: 0 2px 0 rgba(0,0,0,.35), 0 10px 30px rgba(0,0,0,.35); border-image: none; }
+    /* Lớp 2: sao vừa nhấp nháy chậm */
+    body.dark::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background-image:
+        radial-gradient(1.0px 1.0px at 389px 192px, rgba(226,232,255,0.76) 0, rgba(226,232,255,0.76) 55%, transparent 100%),
+        radial-gradient(1.3px 1.3px at 461px 97px, rgba(255,244,225,0.87) 0, rgba(255,244,225,0.87) 55%, transparent 100%),
+        radial-gradient(1.2px 1.2px at 243px 239px, rgba(255,255,255,0.78) 0, rgba(255,255,255,0.78) 55%, transparent 100%),
+        radial-gradient(1.1px 1.1px at 159px 422px, rgba(255,244,225,0.91) 0, rgba(255,244,225,0.91) 55%, transparent 100%),
+        radial-gradient(1.3px 1.3px at 82px 318px, rgba(255,255,255,0.79) 0, rgba(255,255,255,0.79) 55%, transparent 100%),
+        radial-gradient(1.2px 1.2px at 163px 362px, rgba(255,255,255,0.91) 0, rgba(255,255,255,0.91) 55%, transparent 100%),
+        radial-gradient(1.4px 1.4px at 554px 14px, rgba(255,255,255,0.70) 0, rgba(255,255,255,0.70) 55%, transparent 100%),
+        radial-gradient(1.2px 1.2px at 464px 122px, rgba(255,244,225,0.83) 0, rgba(255,244,225,0.83) 55%, transparent 100%),
+        radial-gradient(1.4px 1.4px at 151px 350px, rgba(255,255,255,0.82) 0, rgba(255,255,255,0.82) 55%, transparent 100%),
+        radial-gradient(1.2px 1.2px at 353px 392px, rgba(255,255,255,0.85) 0, rgba(255,255,255,0.85) 55%, transparent 100%),
+        radial-gradient(1.1px 1.1px at 460px 483px, rgba(255,255,255,0.92) 0, rgba(255,255,255,0.92) 55%, transparent 100%),
+        radial-gradient(1.2px 1.2px at 519px 274px, rgba(255,255,255,0.70) 0, rgba(255,255,255,0.70) 55%, transparent 100%),
+        radial-gradient(1.2px 1.2px at 317px 439px, rgba(255,255,255,0.86) 0, rgba(255,255,255,0.86) 55%, transparent 100%),
+        radial-gradient(1.1px 1.1px at 87px 271px, rgba(255,244,225,0.88) 0, rgba(255,244,225,0.88) 55%, transparent 100%),
+        radial-gradient(1.4px 1.4px at 202px 113px, rgba(226,232,255,0.91) 0, rgba(226,232,255,0.91) 55%, transparent 100%),
+        radial-gradient(1.3px 1.3px at 271px 258px, rgba(255,255,255,0.99) 0, rgba(255,255,255,0.99) 55%, transparent 100%);
+      background-size: 560px 560px;
+      animation: starTwinkleA 5s ease-in-out infinite alternate;
+    }
+    /* Lớp 3 + 4: sao sáng, nhấp nháy lệch pha (gắn vào html để không phụ thuộc body) */
+    html:has(body.dark)::before,
+    html:has(body.dark)::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+    }
+    html:has(body.dark)::before {
+      background-image:
+        radial-gradient(1.9px 1.9px at 740px 99px, rgba(200,215,255,0.91) 0, rgba(200,215,255,0.91) 55%, transparent 100%),
+        radial-gradient(1.6px 1.6px at 473px 253px, rgba(255,236,200,0.99) 0, rgba(255,236,200,0.99) 55%, transparent 100%),
+        radial-gradient(1.7px 1.7px at 653px 611px, rgba(255,255,255,0.94) 0, rgba(255,255,255,0.94) 55%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 498px 379px, rgba(255,255,255,0.95) 0, rgba(255,255,255,0.95) 55%, transparent 100%),
+        radial-gradient(1.8px 1.8px at 500px 407px, rgba(255,236,200,0.93) 0, rgba(255,236,200,0.93) 55%, transparent 100%),
+        radial-gradient(1.6px 1.6px at 760px 200px, rgba(255,255,255,0.93) 0, rgba(255,255,255,0.93) 55%, transparent 100%),
+        radial-gradient(1.4px 1.4px at 279px 576px, rgba(255,255,255,1.00) 0, rgba(255,255,255,1.00) 55%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 557px 203px, rgba(200,215,255,1.00) 0, rgba(200,215,255,1.00) 55%, transparent 100%),
+        radial-gradient(1.9px 1.9px at 231px 179px, rgba(255,236,200,0.92) 0, rgba(255,236,200,0.92) 55%, transparent 100%);
+      background-size: 760px 760px;
+      animation: starTwinkleB 3.6s ease-in-out infinite alternate;
+    }
+    html:has(body.dark)::after {
+      background-image:
+        radial-gradient(1.5px 1.5px at 587px 552px, rgba(190,205,255,0.85) 0, rgba(190,205,255,0.85) 55%, transparent 100%),
+        radial-gradient(1.4px 1.4px at 230px 300px, rgba(255,255,255,0.97) 0, rgba(255,255,255,0.97) 55%, transparent 100%),
+        radial-gradient(1.2px 1.2px at 559px 55px, rgba(255,255,255,0.90) 0, rgba(255,255,255,0.90) 55%, transparent 100%),
+        radial-gradient(1.3px 1.3px at 200px 580px, rgba(255,255,255,0.82) 0, rgba(255,255,255,0.82) 55%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 596px 269px, rgba(255,255,255,0.95) 0, rgba(255,255,255,0.95) 55%, transparent 100%),
+        radial-gradient(1.3px 1.3px at 78px 511px, rgba(255,255,255,0.96) 0, rgba(255,255,255,0.96) 55%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 608px 177px, rgba(255,255,255,0.85) 0, rgba(255,255,255,0.85) 55%, transparent 100%);
+      background-size: 640px 640px;
+      background-position: 190px 120px;
+      animation: starTwinkleA 4.4s ease-in-out 1.2s infinite alternate;
+    }
+    @keyframes starTwinkleA { from { opacity: .35; } to { opacity: 1; } }
+    @keyframes starTwinkleB { from { opacity: .55; } 50% { opacity: 1; } to { opacity: .3; } }
+    @media (prefers-reduced-motion: reduce) {
+      body.dark::after, html:has(body.dark)::before, html:has(body.dark)::after { animation: none; opacity: .85; }
+    }
+    body.dark .card { background: rgba(12,17,44,.88); color: #d7dbe0; box-shadow: 0 2px 0 rgba(0,0,0,.35), 0 10px 30px rgba(0,0,0,.45), 0 0 0 1px rgba(165,180,252,.10); border-image: none; }
     body.dark .brand-header .brand-name { background: linear-gradient(90deg, #A5B4FC, #B4A9FF); -webkit-background-clip: text; background-clip: text; }
     body.dark h2, body.dark h3 { color: #A5B4FC; }
     body.dark label { color: #b7bfc9; }
@@ -3259,6 +3383,7 @@
           </div>
         </div>
         <div class="hint" id="appVersionHint">Bấm vào để kiểm tra bản cập nhật mới.</div>
+        <button type="button" id="appUpdateBtn" class="hidden" onclick="applyAppUpdate()" style="margin-top:10px">Cập nhật ngay</button>
       </div>
 
       <!-- Panel: Lịch sử -->
@@ -3712,7 +3837,7 @@
     const ONBOARD_KEY = 'taxiapp_onboarded';
     // Phiên bản app hiển thị ở tab Cài đặt. Mỗi lần phát hành bản mới, tăng số này
     // ĐỒNG THỜI với VERSION trong sw.js để người dùng nhận được bản cập nhật.
-    const APP_VERSION = 'v14';
+    const APP_VERSION = 'v20';
     const fieldCoords = { origin: null, destination: null };
     // Tải trước để bấm "Tính tiền" nhanh hơn:
     // - prefetchedGeo: toạ độ đã tìm sẵn trong lúc người dùng đang gõ địa chỉ
@@ -5493,6 +5618,22 @@
     let moneyHistorySeq = 0;           // chống kết quả cũ ghi đè kết quả mới
     let moneyGoalCache = null;         // getRevenueGoal đã tải
     let moneyAutosaveInFlight = null;  // Promise lần lưu đang chạy (xếp hàng autosave)
+    // donNgoai mà máy này biết lần cuối (từ lúc tải / lưu). Gửi kèm khi lưu để server giữ lại phần phí ship
+    // vừa được cộng vào từ chốt đơn thay vì bị ghi đè bằng số cũ. null = không rõ -> không hợp nhất.
+    let moneyDonNgoaiBase = null;
+    // Nhận kết quả saveEntry từ server: cập nhật base và (nếu người dùng chưa gõ thêm) hiển số donNgoai đã hợp nhất.
+    function moneyApplySaveResult_(res, sentDonNgoai) {
+      if (!res || typeof res.donNgoai !== 'number') return;
+      moneyDonNgoaiBase = res.donNgoai;
+      const el = moneyEls.moneyDonNgoai;
+      if (el && res.donNgoai !== sentDonNgoai && moneyNum(el.value) === sentDonNgoai) {
+        const prev = moneySuppressAutosave;
+        moneySuppressAutosave = true;
+        el.value = res.donNgoai;
+        moneySuppressAutosave = prev;
+        moneyRender();
+      }
+    }
     let moneyAutosavePending = false;  // có thay đổi mới chờ lưu tiếp
 
     // Xoá toàn bộ cache/trạng thái Sổ tiền (dùng khi đăng nhập/đăng xuất để
@@ -5661,13 +5802,16 @@
             moneyEls[id].value = (v === undefined || v === null || v === '') ? '' : v;
           });
           moneyCurrentStatus = data.status || 'final';
+          moneyDonNgoaiBase = moneyNum(data.donNgoai);
         } else {
           moneyIds.forEach(function(id) { moneyEls[id].value = ''; });
           moneyCurrentStatus = 'draft';
+          moneyDonNgoaiBase = 0;
         }
       } catch (e) {
         moneyIds.forEach(function(id) { moneyEls[id].value = ''; });
         moneyCurrentStatus = 'draft';
+        moneyDonNgoaiBase = null;
         document.getElementById('moneyStatusMsg').textContent = 'Không tải được dữ liệu từ sheet';
       }
       moneyUpdateAutosaveNote();
@@ -5704,18 +5848,22 @@
       const dateStr = document.getElementById('moneyDateInput').value || moneyTodayStr();
       const v = moneyGetVals();
       const r = moneyCompute(v);
-      const data = Object.assign({}, v, { loi: r.loi, thucNhanApp: r.thucNhanApp, date: dateStr, status: moneyCurrentStatus });
+      const data = Object.assign({}, v, { loi: r.loi, thucNhanApp: r.thucNhanApp, date: dateStr, status: moneyCurrentStatus, donNgoaiBase: moneyDonNgoaiBase });
       moneyAutosaveInFlight = moneyGsRun('saveEntry', currentUser.username, data);
       try {
-        await moneyAutosaveInFlight;
+        const saveRes = await moneyAutosaveInFlight;
+        if (saveRes && saveRes.ok === false) throw new Error(saveRes.message || 'save failed');
+        moneyApplySaveResult_(saveRes, v.donNgoai);
+        if (saveRes && typeof saveRes.donNgoai === 'number') v.donNgoai = saveRes.donNgoai;
+        const rr = moneyCompute(v);
         const now = new Date();
         const hh = String(now.getHours()).padStart(2, '0');
         const mm = String(now.getMinutes()).padStart(2, '0');
         moneyUpdateAutosaveNote(hh + ':' + mm);
         // Cập nhật lịch sử + thanh mục tiêu bằng cache, KHÔNG gọi lại getAllEntries.
         if (moneyHistoryItems) {
-          moneyUpsertHistoryItem_(dateStr, v, r.loi, r.thucNhanApp, moneyCurrentStatus);
-          moneyUpdateHistoryRow_(dateStr, r.loi, moneyCurrentStatus);
+          moneyUpsertHistoryItem_(dateStr, v, rr.loi, rr.thucNhanApp, moneyCurrentStatus);
+          moneyUpdateHistoryRow_(dateStr, rr.loi, moneyCurrentStatus);
           moneyLoadGoalProgress(moneyHistoryItems);
         }
       } catch (e) {
@@ -5756,12 +5904,14 @@
       moneyUpdateToggleUI();
       const v = moneyGetVals();
       const r = moneyCompute(v);
-      const data = Object.assign({}, v, { loi: r.loi, thucNhanApp: r.thucNhanApp, date: dateStr, status: moneyCurrentStatus });
+      const data = Object.assign({}, v, { loi: r.loi, thucNhanApp: r.thucNhanApp, date: dateStr, status: moneyCurrentStatus, donNgoaiBase: moneyDonNgoaiBase });
       const sw = document.getElementById('moneyToggleSwitch');
       sw.disabled = true;
       const statusMsg = document.getElementById('moneyStatusMsg');
       try {
-        await moneyGsRun('saveEntry', currentUser.username, data);
+        const saveRes = await moneyGsRun('saveEntry', currentUser.username, data);
+        if (saveRes && saveRes.ok === false) throw new Error(saveRes.message || 'save failed');
+        moneyApplySaveResult_(saveRes, v.donNgoai);
         statusMsg.textContent = moneyCurrentStatus === 'final' ? ('Đã chốt sổ ngày ' + dateStr) : ('Đã mở lại nháp ngày ' + dateStr);
         moneyUpdateAutosaveNote();
       } catch (e) {
@@ -6106,7 +6256,7 @@
     // cộng dồn PHÍ SHIP (không gồm tiền đồ ăn/hàng hoá mua hộ) vào donNgoai của
     // ngày hôm nay trong Sổ Chạy Xe. Không chặn luồng chốt đơn chính nếu lỗi —
     // chỉ báo nhẹ để tài xế biết và tự cộng tay nếu cần.
-    function sendShipFeeToMoneyBook_(shipFeeAmount) {
+    function sendShipFeeToMoneyBook_(shipFeeAmount, requestId) {
       if (!shipFeeAmount || shipFeeAmount <= 0 || !currentUser) return;
       const dateStr = moneyTodayStr();
       google.script.run
@@ -6119,7 +6269,7 @@
         .withFailureHandler(function(err) {
           console.error('Không cộng được phí ship vào Sổ Chạy Xe:', err);
         })
-        .addShipFeeToMoneyBook(currentUser.username, dateStr, shipFeeAmount);
+        .addShipFeeToMoneyBook(currentUser.username, dateStr, shipFeeAmount, requestId || '');
     }
 
     // ---------- ĐĂNG NHẬP ----------
@@ -7294,6 +7444,9 @@
     // ---------- CHỐT ĐƠN: lưu vào lịch sử ----------
     function confirmOrder() {
       if (!lastTrip || !currentUser) return;
+      if (lastTrip.confirming) return; // chống bấm/kéo 2 lần -> không lưu lịch sử và cộng ship trùng
+      lastTrip.confirming = true;
+      const shipReqId = lastTrip.shipReqId || (lastTrip.shipReqId = 'o' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8));
       const msg = document.getElementById('confirmMsg');
       const cancelBtn = document.getElementById('cancelOrderBtn');
 
@@ -7317,9 +7470,10 @@
           document.getElementById('rainPanel').classList.add('hidden');
           document.getElementById('weatherWarningPanel').classList.add('hidden');
           loadHistory();
-          sendShipFeeToMoneyBook_(shipFeeForMoneyBook);
+          sendShipFeeToMoneyBook_(shipFeeForMoneyBook, shipReqId);
         })
         .withFailureHandler(function(err) {
+          if (lastTrip) lastTrip.confirming = false;
           slideConfirm.setLoading(false);
           slideConfirm.setLabel('Kéo để chốt đơn');
           slideConfirm.disable(false);
@@ -7753,32 +7907,94 @@
     }
 
     // ================= CÀI ĐẶT: PHIÊN BẢN ỨNG DỤNG =================
+    var lastUpdateCheckAt_ = 0;
+    var pendingUpdateVersion_ = '';
+
+    // Hỏi service worker đang chạy bản nào (trả '' nếu chưa có / là bản cũ chưa biết trả lời).
+    function askSwVersion_() {
+      return new Promise(function(resolve) {
+        const sw = navigator.serviceWorker && navigator.serviceWorker.controller;
+        if (!sw || typeof MessageChannel === 'undefined') return resolve('');
+        const ch = new MessageChannel();
+        const t = setTimeout(function() { resolve(''); }, 1500);
+        ch.port1.onmessage = function(e) { clearTimeout(t); resolve(String(e.data || '')); };
+        try { sw.postMessage('GET_VERSION', [ch.port2]); } catch (e) { clearTimeout(t); resolve(''); }
+      });
+    }
+    function getInstalledVersion_() {
+      return askSwVersion_().then(function(v) { return v || APP_VERSION; });
+    }
+    // Bản mới nhất trên máy chủ (đọc từ sw.js, luôn lấy từ mạng, không dùng bản đã lưu)
+    function fetchLatestVersion_() {
+      return fetch('./sw.js?_=' + Date.now(), { cache: 'no-store' })
+        .then(function(res) { return res.ok ? res.text() : ''; })
+        .then(function(txt) {
+          const m = txt && txt.match(/VERSION\s*=\s*['"]([^'"]+)['"]/);
+          return m ? m[1] : '';
+        });
+    }
+
     function renderAppVersion_() {
       const el = document.getElementById('appVersionValue');
       if (el) el.textContent = APP_VERSION;
+      getInstalledVersion_().then(function(v) { if (el && v) el.textContent = v; });
+      // Tự kiểm tra bản mới (tối đa 10 phút/lần) để nút "Cập nhật" hiện ra mà không cần bấm
+      if (Date.now() - lastUpdateCheckAt_ > 10 * 60 * 1000) checkAppVersion();
     }
 
     // Bấm vào dòng "Phiên bản": kiểm tra xem trên máy chủ đã có bản mới hơn chưa.
     function checkAppVersion() {
       const valueEl = document.getElementById('appVersionValue');
       const hintEl = document.getElementById('appVersionHint');
+      const btn = document.getElementById('appUpdateBtn');
       if (!valueEl || !hintEl) return;
-      valueEl.textContent = APP_VERSION;
+      lastUpdateCheckAt_ = Date.now();
       hintEl.textContent = 'Đang kiểm tra bản mới...';
-      fetch('./sw.js', { cache: 'no-store' })
-        .then(function(res) { return res.ok ? res.text() : ''; })
-        .then(function(txt) {
-          const m = txt && txt.match(/VERSION\s*=\s*['"]([^'"]+)['"]/);
-          const latest = m ? m[1] : '';
-          if (!latest || latest === APP_VERSION) {
+      Promise.all([getInstalledVersion_(), fetchLatestVersion_()])
+        .then(function(r) {
+          const current = r[0], latest = r[1];
+          valueEl.textContent = current;
+          if (!latest || latest === current) {
+            pendingUpdateVersion_ = '';
             hintEl.textContent = 'Bạn đang dùng bản mới nhất.';
+            if (btn) btn.classList.add('hidden');
           } else {
-            hintEl.textContent = 'Đã có bản ' + latest + ' — hãy đóng hẳn app rồi mở lại 2 lần để cập nhật.';
+            pendingUpdateVersion_ = latest;
+            hintEl.textContent = 'Đã có bản mới ' + latest + ' (bạn đang dùng ' + current + ').';
+            if (btn) {
+              btn.textContent = 'Cập nhật lên ' + latest;
+              btn.disabled = false;
+              btn.classList.remove('hidden');
+            }
           }
         })
         .catch(function() {
           hintEl.textContent = 'Không kiểm tra được (có thể do mất mạng).';
         });
+    }
+
+    // Nút "Cập nhật": nạp bản mới vào service worker, đợi nó kích hoạt rồi tải lại app.
+    async function applyAppUpdate() {
+      const btn = document.getElementById('appUpdateBtn');
+      const hintEl = document.getElementById('appVersionHint');
+      const target = pendingUpdateVersion_;
+      if (btn) { btn.disabled = true; btn.textContent = 'Đang cập nhật...'; }
+      if (hintEl) hintEl.textContent = 'Đang tải bản mới, vui lòng đợi vài giây...';
+      try {
+        const reg = ('serviceWorker' in navigator) ? await navigator.serviceWorker.getRegistration() : null;
+        if (reg) {
+          await reg.update();
+          if (reg.waiting) reg.waiting.postMessage('SKIP_WAITING');
+          const t0 = Date.now();
+          while (Date.now() - t0 < 12000) {
+            const v = await askSwVersion_();
+            if (v && (!target || v === target)) break;
+            await new Promise(function(r) { setTimeout(r, 500); });
+          }
+        }
+      } catch (e) { /* vẫn thử tải lại bên dưới */ }
+      if (hintEl) hintEl.textContent = 'Đang khởi động lại app...';
+      location.reload();
     }
 
     // ================= CÀI ĐẶT: LỊCH SỬ ĐƠN HÀNG =================
