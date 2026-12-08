@@ -2873,6 +2873,9 @@
         <button type="button" class="admin-nav-btn" data-tab="adminTabRounding" onclick="switchAdminTab('adminTabRounding')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 12h3M13 12h3M8 17h3M13 17h3"/></svg><span>Làm tròn tiền</span>
         </button>
+        <button type="button" class="admin-nav-btn" data-tab="adminTabZones" onclick="switchAdminTab('adminTabZones')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>Vùng phụ thu</span>
+        </button>
         <button type="button" class="admin-nav-btn" data-tab="adminTabHistory" onclick="switchAdminTab('adminTabHistory')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg><span>Lịch sử shipper</span>
         </button>
@@ -3113,6 +3116,14 @@
     </div>
     </div>
 
+    <!-- Vùng phụ thu đặc biệt (chạm bản đồ) -->
+    <div class="tab-content" id="adminTabZones">
+    <div class="settings-panel" style="margin-bottom:14px;">
+      <h3>Vùng phụ thu đặc biệt</h3>
+      <div id="adminZonesRoot"></div>
+    </div>
+    </div>
+
     <!-- Lịch sử đơn hàng của từng shipper -->
     <div class="tab-content" id="adminTabHistory">
     <div class="settings-panel" style="margin-bottom:14px;">
@@ -3137,6 +3148,7 @@
     <button class="nav-btn" id="adminNavBtnTimeSurcharges" onclick="switchAdminTab('adminTabTimeSurcharges')">Phụ thu giờ</button>
     <button class="nav-btn" id="adminNavBtnRainSurcharge" onclick="switchAdminTab('adminTabRainSurcharge')">Phụ thu mưa</button>
     <button class="nav-btn" id="adminNavBtnRounding" onclick="switchAdminTab('adminTabRounding')">Làm tròn tiền</button>
+    <button class="nav-btn" id="adminNavBtnZones" onclick="switchAdminTab('adminTabZones')">Vùng phụ thu</button>
     <button class="nav-btn" id="adminNavBtnHistory" onclick="switchAdminTab('adminTabHistory')">Lịch sử shipper</button>
   </div>
 
@@ -3837,7 +3849,7 @@
     const ONBOARD_KEY = 'taxiapp_onboarded';
     // Phiên bản app hiển thị ở tab Cài đặt. Mỗi lần phát hành bản mới, tăng số này
     // ĐỒNG THỜI với VERSION trong sw.js để người dùng nhận được bản cập nhật.
-    const APP_VERSION = 'v20';
+    const APP_VERSION = 'v21';
     const fieldCoords = { origin: null, destination: null };
     // Tải trước để bấm "Tính tiền" nhanh hơn:
     // - prefetchedGeo: toạ độ đã tìm sẵn trong lúc người dùng đang gõ địa chỉ
@@ -5571,6 +5583,8 @@
       if (tabId === 'settingsTab') {
         renderAppVersion_();
       }
+      // Bản đồ giá quanh tôi: chỉ theo dõi vị trí khi đang mở tab Bản đồ (tiết kiệm pin)
+      if (window.HDRadar) HDRadar.onTab(tabId);
     }
 
     // ---------- Thanh tab dưới cùng của GIAO DIỆN ADMIN ----------
@@ -5583,6 +5597,8 @@
       document.getElementById('adminNavBtnRainSurcharge').classList.toggle('active', tabId === 'adminTabRainSurcharge');
       document.getElementById('adminNavBtnRounding').classList.toggle('active', tabId === 'adminTabRounding');
       document.getElementById('adminNavBtnHistory').classList.toggle('active', tabId === 'adminTabHistory');
+      document.getElementById('adminNavBtnZones').classList.toggle('active', tabId === 'adminTabZones');
+      if (window.HDRadar) HDRadar.onAdminTab(tabId);
       // Sidebar trên laptop dùng nút riêng -> đồng bộ trạng thái active
       document.querySelectorAll('.admin-nav-btn').forEach(function(btn) {
         btn.classList.toggle('active', btn.getAttribute('data-tab') === tabId);
@@ -8753,6 +8769,7 @@
     }
   </script>
 
-  <script src="pwa.js"></script>
+  <script src="price-radar.js" defer></script>
+<script src="pwa.js"></script>
 </body>
 </html>
