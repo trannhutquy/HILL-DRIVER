@@ -44,11 +44,11 @@
     var st = document.createElement('style');
     st.id = CSS_ID;
     st.textContent =
-      '.pr-lbl{transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;line-height:1.15;' +
-      'background:rgba(255,255,255,.94);border:2px solid #888;border-radius:10px;padding:2px 7px;white-space:nowrap;' +
+      '.pr-lbl{transform:translate(-50%,-100%);margin-top:-2px;display:flex;flex-direction:column;align-items:center;line-height:1.15;' +
+      'background:rgba(255,255,255,.95);border:2px solid #B71C1C;border-radius:10px;padding:2px 7px;white-space:nowrap;' +
       'font:700 11.5px "Plus Jakarta Sans","Segoe UI",Arial,sans-serif;color:#18212D;box-shadow:0 2px 6px rgba(0,0,0,.18);pointer-events:none}' +
-      '.pr-lbl span{font-weight:800;font-size:12px}.pr-lbl i{font-style:normal;font-weight:600;font-size:10px;color:#5b6573}' +
-      'body.dark .pr-lbl{background:rgba(14,19,48,.92);color:#E8EAED}body.dark .pr-lbl i{color:#aab4c8}' +
+      '.pr-lbl span{font-weight:800;font-size:12px;color:#B71C1C}.pr-lbl i{font-style:normal;font-weight:600;font-size:10px;color:#5b6573}' +
+      'body.dark .pr-lbl{background:rgba(14,19,48,.94);color:#E8EAED;border-color:#EF5350}body.dark .pr-lbl span{color:#FF8A80}body.dark .pr-lbl i{color:#aab4c8}' +
       '.pr-me{position:relative;width:18px;height:18px}.pr-me b{position:absolute;inset:3px;border-radius:50%;background:#2563EB;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25)}' +
       '.pr-me span{position:absolute;inset:0;border-radius:50%;background:rgba(37,99,235,.35);animation:prPulse 1.8s ease-out infinite}' +
       '@keyframes prPulse{0%{transform:scale(.6);opacity:.9}100%{transform:scale(2.6);opacity:0}}' +
@@ -170,6 +170,27 @@
     return list;
   }
 
+  // Chọn vị trí đặt nhãn TRÊN vòng tròn (nằm phía trong vòng, ưu tiên phía dưới), luôn nằm trong màn hình
+  // và không đè lên nhãn khác. Kéo/zoom bản đồ thì nhãn tự dời tới chỗ còn nhìn thấy.
+  var LBL_W = 78, LBL_H = 40;
+  function pickLabelPoint(c, rp, size, placed) {
+    var offs = [0];
+    for (var d = 10; d <= 180; d += 10) { offs.push(d); offs.push(-d); }
+    for (var i = 0; i < offs.length; i++) {
+      var phi = offs[i] * Math.PI / 180;
+      var x = c.x + rp * Math.sin(phi), y = c.y + rp * Math.cos(phi); // phi=0: ngay phía dưới tâm
+      var box = { x1: x - LBL_W / 2, x2: x + LBL_W / 2, y1: y - LBL_H, y2: y };
+      if (box.x1 < 4 || box.x2 > size.x - 4 || box.y1 < 4 || box.y2 > size.y - 4) continue;
+      var clash = false;
+      for (var j = 0; j < placed.length; j++) {
+        var p = placed[j];
+        if (box.x1 < p.x2 + 4 && box.x2 > p.x1 - 4 && box.y1 < p.y2 + 4 && box.y2 > p.y1 - 4) { clash = true; break; }
+      }
+      if (!clash) return { x: x, y: y, box: box };
+    }
+    return null;
+  }
+
   function renderRings() {
     if (!D.ready || !D.me || !D.data || typeof map === 'undefined' || !map) return;
     if (D.ringGroup) { map.removeLayer(D.ringGroup); D.ringGroup = null; }
@@ -180,28 +201,51 @@
     var cands = radiiList(D.data).filter(function (c) {
       var px = c.km * 1000 / mpp; return px >= minPx && px <= maxPx;
     });
+    var SPACING = 46; // đủ chỗ cho 1 nhãn nằm giữa 2 vòng liên tiếp
     var kept = [];
     cands.forEach(function (c) {
       var px = c.km * 1000 / mpp;
       if (c.boundary) {
-        while (kept.length && !kept[kept.length - 1].boundary && px - kept[kept.length - 1].px < 40) kept.pop();
+        while (kept.length && !kept[kept.length - 1].boundary && px - kept[kept.length - 1].px < SPACING) kept.pop();
         kept.push({ c: c, px: px, boundary: true });
-      } else if (!kept.length || px - kept[kept.length - 1].px >= 40) {
+      } else if (!kept.length || px - kept[kept.length - 1].px >= SPACING) {
         kept.push({ c: c, px: px, boundary: false });
       }
     });
-    kept.forEach(function (k) {
-      var km = k.c.km, band = bandInfo(km, D.data.tiers);
-      var col = RING_COLORS[Math.min(band.idx, RING_COLORS.length - 1)];
-      L.circle(D.me, { radius: km * 1000, color: col, weight: 2, dashArray: '7 6', fillColor: col, fillOpacity: 0.045, interactive: false }).addTo(group);
+    var n = kept.length;
+    if (!n) { D.ringGroup = null; return; }
+
+    // Tô màu ĐỎ: tâm luôn đậm nhất (~62%), mỗi vòng ngoài chỉ chồng thêm 1 lớp mỏng -> càng xa tâm càng nhạt.
+    // Thêm vòng (km) mới sau này cũng tự nhạt dần, không cần chỉnh màu.
+    var perRing = 1 - Math.pow(1 - 0.62, 1 / n);
+    for (var i = n - 1; i >= 0; i--) { // vẽ vòng ngoài trước, vòng trong chồng lên
+      var t = n > 1 ? i / (n - 1) : 0;
+      L.circle(D.me, {
+        radius: kept[i].c.km * 1000, color: '#B71C1C', opacity: 0.95 - 0.55 * t, weight: 1.8,
+        fillColor: '#B71C1C', fillOpacity: perRing, interactive: false
+      }).addTo(group);
+    }
+
+    // Nhãn chữ nằm TRONG vòng (phía dưới), luôn trong màn hình
+    var centerPt = map.latLngToContainerPoint(D.me);
+    var placed = [];
+    for (var k = 0; k < n; k++) {
+      var km = kept[k].c.km, band = bandInfo(km, D.data.tiers);
+      var pt = pickLabelPoint(centerPt, kept[k].px, size, placed);
+      if (!pt) continue;
+      placed.push(pt.box);
       var flat = D.data.flat && D.data.flat.enabled && km < D.data.flat.minKm;
       var sub = flat ? 'đồng giá' : ('+' + money(band.price) + '/km');
-      var html = '<div class="pr-lbl" style="border-color:' + col + '"><b>' + esc(kmText(km)) + '</b><span>' + money(fareAt(km, D.data)) + '</span><i>' + esc(sub) + '</i></div>';
-      var north = [D.me[0] + (km * 1000) / 111320, D.me[1]];
-      L.marker(north, { interactive: false, keyboard: false, icon: L.divIcon({ className: '', html: html, iconSize: [0, 0] }) }).addTo(group);
-    });
+      var html = '<div class="pr-lbl"><b>' + esc(kmText(km)) + '</b><span>' + money(fareAt(km, D.data)) + '</span><i>' + esc(sub) + '</i></div>';
+      L.marker(map.containerPointToLatLng(L.point(pt.x, pt.y)), {
+        interactive: false, keyboard: false,
+        icon: L.divIcon({ className: '', html: html, iconSize: [0, 0] })
+      }).addTo(group);
+    }
     group.addTo(map);
     D.ringGroup = group;
+    // Phóng to quá (mọi vòng nằm ngoài màn hình) -> nhắc người dùng thu nhỏ để thấy giá
+    setNote(placed.length ? NOTE_DEFAULT : 'Bản đồ đang phóng quá gần nên chưa thấy vòng giá — hãy thu nhỏ bản đồ.');
   }
 
   function renderZones() {
@@ -237,7 +281,6 @@
       map.panTo(p, { animate: true });
     }
     renderRings();
-    setNote(NOTE_DEFAULT);
   }
   function onPositionError(err) {
     var msg = (err && err.code === 1)
@@ -258,7 +301,8 @@
       }
       if (!D.ready) {
         D.ready = true;
-        map.on('zoomend', function () { renderRings(); refreshLineWeights(map, D.zoneGroup); });
+        map.on('moveend', function () { renderRings(); });
+        map.on('zoomend', function () { refreshLineWeights(map, D.zoneGroup); });
         map.on('dragstart', function () { D.follow = false; updateFollowBtn(); });
         var Ctl = L.Control.extend({
           options: { position: 'bottomright' },
