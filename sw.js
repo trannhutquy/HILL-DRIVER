@@ -1,4 +1,4 @@
-/* Service worker — Hill Driver PWA
+﻿/* Service worker — Hill Driver PWA
  * Mỗi lần bạn đưa bản mới lên hosting, hãy đổi số VERSION để máy người dùng cập nhật.
  * - Trang chính + file của app : mở NGAY bằng bản đã lưu, cập nhật bản mới ở nền
  *   (mỗi lần phát hành đổi VERSION nên bản lưu luôn là bản mới nhất đã cài).
@@ -6,7 +6,7 @@
  * - Ô bản đồ (tile.openstreetmap.org): lưu lại, vùng đã xem lần sau hiện ngay, không cần tải lại.
  * - Lệnh gọi API Apps Script (POST), tìm địa chỉ, đường đi, thời tiết, QR: KHÔNG can thiệp, luôn đi thẳng ra mạng.
  */
-const VERSION = 'v14';
+const VERSION = 'v18';
 const SHELL_CACHE = 'hd-shell-' + VERSION;
 const CDN_CACHE = 'hd-cdn-' + VERSION;
 const TILE_CACHE = 'hd-tiles-v1'; // không gắn VERSION: ô bản đồ ít đổi, không cần xoá mỗi lần cập nhật app

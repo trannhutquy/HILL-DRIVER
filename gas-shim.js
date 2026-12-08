@@ -206,8 +206,8 @@
     function attempt() {
       attemptNo++;
       return fetchJson(url).catch(function (err) {
-        if (attemptNo >= 3) throw err;
-        return delay(attemptNo === 1 ? 800 : 1800).then(attempt);
+        if (attemptNo >= 2) throw err;
+        return delay(500).then(attempt);
       });
     }
     return attempt();
@@ -225,6 +225,9 @@
     if (house && street && street.indexOf(house) === -1) street = house + ' ' + street;
     else if (house && !street) street = house;
     if (!street) street = String(p.name || '').trim();
+    // Địa điểm có tên riêng (quán, bệnh viện, toà nhà...) -> hiện tên trước địa chỉ
+    var poiName = String(p.name || '').trim();
+    if (poiName && poiName !== String(p.street || '').trim() && poiName !== street) add(poiName);
     add(street);
     add(p.locality);
     add(p.district);
@@ -235,14 +238,18 @@
   }
 
   function photonSearch(query, nearLat, nearLng, limit) {
-    var url = PHOTON + '/api/?q=' + encodeURIComponent(query) + '&limit=' + (limit || 6);
+    var url = PHOTON + '/api/?q=' + encodeURIComponent(query) + '&limit=' + (limit || 6) +
+              '&bbox=' + VN_BBOX + '&location_bias_scale=0.4';
     var lat = Number(nearLat), lng = Number(nearLng);
     if (!isNaN(lat) && !isNaN(lng) && Math.abs(lat) > 0.0001 && Math.abs(lng) > 0.0001) {
       url += '&lat=' + lat + '&lon=' + lng;
     }
     return photonFetch(url).then(function(j) {
       var feats = (j && j.features) || [];
-      return feats.map(function(f) {
+      return feats.filter(function(f) {
+        var cc = f.properties && f.properties.countrycode;
+        return !cc || String(cc).toUpperCase() === 'VN';
+      }).map(function(f) {
         var c = (f.geometry && f.geometry.coordinates) || [];
         return { lat: Number(c[1]), lng: Number(c[0]), displayName: photonDisplayName(f.properties) };
       }).filter(function(it) { return !isNaN(it.lat) && !isNaN(it.lng) && it.displayName; });
@@ -275,44 +282,166 @@
 
   var DIRECT = {};
 
+  // ------------------------------------------------------------------
+  // TÌM ĐỊA CHỈ (v2): chạy SONG SONG Photon (nhanh, hợp gõ dở) + Nominatim
+  // (chính xác số nhà), gộp - khử trùng - rút gọn tên. Kết quả đầu tiên có dữ
+  // liệu chỉ chờ thêm tối đa SUGGEST_GRACE_MS cho dịch vụ còn lại.
+  // ------------------------------------------------------------------
+  var VN_BBOX = '102.1,8.3,109.6,23.5';   // khung toạ độ Việt Nam (Photon)
+  var SUGGEST_GRACE_MS = 700;
+  var NOMINATIM_MIN_GAP_MS = 1000;        // chính sách Nominatim: tối đa 1 yêu cầu/giây
+  var nominatimNextAt = 0;
+
+  function hasPt(lat, lng) {
+    return !isNaN(lat) && !isNaN(lng) && Math.abs(lat) > 0.0001 && Math.abs(lng) > 0.0001;
+  }
+  function haversineKm(lat1, lng1, lat2, lng2) {
+    var R = 6371, rad = Math.PI / 180;
+    var dLat = (lat2 - lat1) * rad, dLng = (lng2 - lng1) * rad;
+    var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+            Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    return 2 * R * Math.asin(Math.sqrt(a));
+  }
+  // Bỏ dấu tiếng Việt để so sánh trùng tên
+  function stripVi(s) {
+    s = String(s || '').toLowerCase();
+    try { s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); } catch (e) {}
+    return s.replace(/đ/g, 'd').replace(/[^a-z0-9]+/g, ' ').trim();
+  }
+  // "Số 12/3/4 Nguyễn Huệ" -> "12 Nguyễn Huệ": biến thể dự phòng khi địa chỉ có hẻm/ngõ
+  // mà OpenStreetMap chưa có số nhà chi tiết đó.
+  function simplifyQuery(q) {
+    var s = String(q || '').trim().replace(/\s+/g, ' ');
+    s = s.replace(/^(số nhà|số|so)\s+/i, '');
+    s = s.replace(/\b(\d+[a-zA-Z]?)(?:[\/\-]\d+[a-zA-Z]?)+/, '$1');
+    return s;
+  }
+
+  // Tên ngắn gọn từ dữ liệu Nominatim: [tên địa điểm], số nhà + đường, phường, quận, tỉnh
+  function nominatimName(it) {
+    var a = (it && it.address) || {};
+    var parts = [];
+    function add(v) {
+      v = String(v || '').trim();
+      if (v && parts.indexOf(v) === -1) parts.push(v);
+    }
+    var road = a.road || a.pedestrian || a.footway || a.path || '';
+    var line = (a.house_number && road) ? (a.house_number + ' ' + road) : (road || a.house_number || '');
+    var poi = (it && it.name && it.name !== road && it.name !== a.house_number) ? it.name : '';
+    add(poi);
+    add(line);
+    if (parts.length) {
+      add(a.quarter || a.neighbourhood);
+      add(a.suburb);
+      add(a.city_district || a.county);
+      add(a.city || a.town || a.village || a.municipality);
+      add(a.state);
+      return parts.join(', ');
+    }
+    // Kết quả là khu vực hành chính: dùng display_name nhưng bỏ mã bưu chính và "Việt Nam"
+    return String((it && it.display_name) || '')
+      .replace(/,\s*\d{5,6}\s*(?=,|$)/g, '')
+      .replace(/,\s*Việt Nam\s*$/i, '');
+  }
+
+  function nominatimThrottle(suggest) {
+    var now = Date.now();
+    var wait = Math.max(0, nominatimNextAt - now);
+    if (suggest && wait > NOMINATIM_MIN_GAP_MS * 0.6) return null; // hàng đợi đã dài: bỏ qua cho nhanh
+    nominatimNextAt = now + wait + NOMINATIM_MIN_GAP_MS;
+    return wait ? delay(wait) : Promise.resolve();
+  }
+
+  function nominatimSearch(query, lat, lng, limit, radiusKm, suggest) {
+    var url = NOMINATIM + '/search?format=json&addressdetails=1&accept-language=vi&dedupe=1&countrycodes=vn' +
+              '&limit=' + (limit || 6) + '&q=' + encodeURIComponent(query);
+    // viewbox KHÔNG kèm bounded=1: chỉ ưu tiên khu vực đang đứng, không loại địa chỉ ở nơi khác.
+    if (hasPt(lat, lng)) url += '&viewbox=' + viewbox(lat, lng, radiusKm);
+    var gate = nominatimThrottle(suggest);
+    if (!gate) return Promise.resolve([]);
+    return gate.then(function () {
+      return fetchJson(url);
+    }).then(function (arr) {
+      if (!Array.isArray(arr)) throw new Error('bad');
+      return arr.map(function (it) {
+        return { lat: parseFloat(it.lat), lng: parseFloat(it.lon), displayName: nominatimName(it), exact: !!(it.address && it.address.house_number) };
+      }).filter(function (it) { return !isNaN(it.lat) && !isNaN(it.lng) && it.displayName; });
+    });
+  }
+
+  // Gộp nhiều danh sách (xen kẽ để giữ độ liên quan), khử trùng theo toạ độ gần nhau / tên giống nhau
+  function mergeResults(lists, limit) {
+    var out = [];
+    function isDup(it) {
+      var n = stripVi(it.displayName);
+      for (var i = 0; i < out.length; i++) {
+        var d = haversineKm(it.lat, it.lng, out[i].lat, out[i].lng);
+        if (d < 0.03) return true;
+        if (d < 0.5 && stripVi(out[i].displayName) === n) return true;
+      }
+      return false;
+    }
+    var maxLen = 0, i, j;
+    for (i = 0; i < lists.length; i++) maxLen = Math.max(maxLen, lists[i].length);
+    for (j = 0; j < maxLen && out.length < limit; j++) {
+      for (i = 0; i < lists.length && out.length < limit; i++) {
+        var it = lists[i][j];
+        if (it && !isDup(it)) out.push({ lat: it.lat, lng: it.lng, displayName: it.displayName });
+      }
+    }
+    return out;
+  }
+
+  // Chạy Nominatim + Photon song song.
+  // waitAll=false (gợi ý khi gõ): có kết quả đầu tiên là chỉ chờ thêm SUGGEST_GRACE_MS.
+  // waitAll=true (tìm toạ độ chính thức): chờ cả hai để chọn kết quả tốt nhất.
+  function searchBoth(query, lat, lng, limit, radiusKm, waitAll) {
+    var nomP = nominatimBlocked() ? Promise.resolve([]) :
+      nominatimSearch(query, lat, lng, limit, radiusKm, !waitAll).catch(function () { markNominatimBlocked(); return []; });
+    var phoP = photonSearch(query, lat, lng, limit).catch(function () { return []; });
+    return new Promise(function (resolve) {
+      var res = [null, null], got = 0, finished = false, timer = null;
+      function finish() {
+        if (finished) return;
+        finished = true;
+        clearTimeout(timer);
+        resolve(mergeResults([res[0] || [], res[1] || []], limit));
+      }
+      [nomP, phoP].forEach(function (p, idx) {
+        p.then(function (items) {
+          res[idx] = items || [];
+          got++;
+          if (got === 2) return finish();
+          if (!waitAll && res[idx].length && !timer) timer = setTimeout(finish, SUGGEST_GRACE_MS);
+        });
+      });
+    });
+  }
+
+  // Thử câu gốc; nếu không ra gì thì thử biến thể rút gọn (bỏ "số", bỏ phần hẻm/ngõ sau dấu /)
+  function smartSearch(query, lat, lng, limit, radiusKm, waitAll) {
+    return searchBoth(query, lat, lng, limit, radiusKm, waitAll).then(function (items) {
+      if (items.length) return items;
+      var simp = simplifyQuery(query);
+      if (!simp || simp === query) return items;
+      return searchBoth(simp, lat, lng, limit, radiusKm, waitAll);
+    });
+  }
+
+  var DIRECT = {};
+
   // Gợi ý địa chỉ khi gõ
   DIRECT.searchAddressSuggestions = function (query, nearLat, nearLng) {
     query = String(query || '').trim();
     if (!query || query.length < 3) return Promise.resolve({ success: true, items: [] });
-    // accept-language=vi: trả tên đường/phường/tỉnh bằng tiếng Việt (trước đây có
-    // thể trả "Vietnam", tên tiếng Anh hoặc tên phiên âm -> nhìn như sai địa chỉ).
-    var url = NOMINATIM + '/search?format=json&addressdetails=1&accept-language=vi&limit=6&countrycodes=vn&q=' + encodeURIComponent(query);
-    var keyRaw = normText(query);
     var lat = Number(nearLat), lng = Number(nearLng);
-    if (!isNaN(lat) && !isNaN(lng) && Math.abs(lat) > 0.0001 && Math.abs(lng) > 0.0001) {
-      // viewbox KHÔNG kèm bounded=1: chỉ ưu tiên khu vực đang đứng, không loại bỏ
-      // địa chỉ ở tỉnh/thành khác (điểm đến xa vẫn gợi ý được).
-      url += '&viewbox=' + viewbox(lat, lng, SUGGEST_RADIUS_KM);
-      keyRaw += '|' + lat.toFixed(2) + ',' + lng.toFixed(2);
-    }
-    var key = 'sg:' + keyRaw;
+    var keyRaw = normText(query);
+    if (hasPt(lat, lng)) keyRaw += '|' + lat.toFixed(2) + ',' + lng.toFixed(2);
+    var key = 'sg2:' + keyRaw;
     var hit = cacheGet(key);
     if (hit) return Promise.resolve({ success: true, items: hit });
-
-    function viaNominatim() {
-      return fetchJson(url).then(function (arr) {
-        if (!Array.isArray(arr)) throw new Error('bad');
-        return arr.map(function (it) { return { lat: parseFloat(it.lat), lng: parseFloat(it.lon), displayName: it.display_name }; });
-      });
-    }
-    function viaPhoton() { return photonSearch(query, lat, lng, 6); }
-
-    // Nominatim lỗi/chặn -> tự chuyển Photon; Nominatim không có kết quả -> thử Photon.
-    var p;
-    if (nominatimBlocked()) {
-      p = viaPhoton();
-    } else {
-      p = viaNominatim()
-        .catch(function () { markNominatimBlocked(); return []; })
-        .then(function (items) { return (items && items.length) ? items : viaPhoton(); });
-    }
-    return p.then(function (items) {
-      cachePut(key, items);
+    return smartSearch(query, lat, lng, 7, SUGGEST_RADIUS_KM, false).then(function (items) {
+      if (items.length) cachePut(key, items);
       return { success: true, items: items };
     });
   };
@@ -323,35 +452,13 @@
   DIRECT.geocodeAddress = function (address, nearLat, nearLng) {
     if (!address) return Promise.resolve({ success: false, message: 'Địa chỉ trống.' });
     var lat = Number(nearLat), lng = Number(nearLng);
-    var hasNear = !isNaN(lat) && !isNaN(lng) && Math.abs(lat) > 0.0001 && Math.abs(lng) > 0.0001;
-    var key = 'geo:' + normText(address) + (hasNear ? '|' + lat.toFixed(2) + ',' + lng.toFixed(2) : '');
+    var key = 'geo2:' + normText(address) + (hasPt(lat, lng) ? '|' + lat.toFixed(2) + ',' + lng.toFixed(2) : '');
     var hit = cacheGet(key);
     if (hit) return Promise.resolve(hit);
     if (GEO_INFLIGHT[key]) return GEO_INFLIGHT[key];
-    var url = NOMINATIM + '/search?format=json&addressdetails=1&accept-language=vi&limit=1&countrycodes=vn&q=' + encodeURIComponent(address);
-    if (hasNear) url += '&viewbox=' + viewbox(lat, lng, GEOCODE_BIAS_RADIUS_KM);
 
-    function viaNominatim() {
-      return fetchJson(url).then(function (json) {
-        if (!Array.isArray(json)) throw new Error('bad');
-        if (json.length === 0) return null;
-        return { lat: parseFloat(json[0].lat), lng: parseFloat(json[0].lon), displayName: json[0].display_name };
-      });
-    }
-    function viaPhoton() {
-      return photonSearch(address, lat, lng, 5).then(function (items) { return items.length ? items[0] : null; });
-    }
-
-    // Nominatim bận/chặn hoặc không có kết quả -> thử Photon trước khi báo lỗi.
-    var p;
-    if (nominatimBlocked()) {
-      p = viaPhoton();
-    } else {
-      p = viaNominatim()
-        .catch(function () { markNominatimBlocked(); return null; })
-        .then(function (first) { return first || viaPhoton(); });
-    }
-    var out = p.then(function (first) {
+    var out = smartSearch(address, lat, lng, 5, GEOCODE_BIAS_RADIUS_KM, true).then(function (items) {
+      var first = items[0];
       if (!first) {
         return { success: false, message: 'Không tìm thấy địa chỉ "' + address + '". Hãy nhập rõ hơn (số nhà, đường, phường/xã, quận/huyện, tỉnh/thành) hoặc dùng nút "Lấy vị trí hiện tại".' };
       }
@@ -364,10 +471,11 @@
     out.then(clearInflight, clearInflight);
     return out;
   };
+
   // Toạ độ -> địa chỉ chữ
   DIRECT.reverseGeocode = function (lat, lng) {
     lat = Number(lat); lng = Number(lng);
-    var key = 'rev:' + lat.toFixed(4) + ',' + lng.toFixed(4);
+    var key = 'rev2:' + lat.toFixed(4) + ',' + lng.toFixed(4);
     var hit = cacheGet(key);
     if (hit) return Promise.resolve(hit);
     // accept-language=vi + zoom=18: lấy địa chỉ chi tiết nhất (tới đường/số nhà
@@ -375,9 +483,11 @@
     var url = NOMINATIM + '/reverse?format=json&addressdetails=1&accept-language=vi&zoom=18&lat=' + lat + '&lon=' + lng;
 
     function viaNominatim() {
-      return fetchJson(url).then(function (json) {
+      var gate = nominatimThrottle(true);
+      if (!gate) return Promise.resolve(''); // đang quá tải theo giới hạn 1 yêu cầu/giây -> dùng Photon
+      return gate.then(function () { return fetchJson(url); }).then(function (json) {
         if (!json || json.error) throw new Error('bad');
-        return json.display_name || '';
+        return nominatimName(json);
       });
     }
     function viaPhoton() { return photonReverse(lat, lng); }
@@ -386,13 +496,14 @@
     if (nominatimBlocked()) {
       p = viaPhoton();
     } else {
-      p = viaNominatim()
-        .catch(function () { markNominatimBlocked(); return ''; })
-        .then(function (name) { return name || viaPhoton(); });
+      // Photon thường trả lời nhanh hơn -> chạy cùng lúc, ưu tiên Nominatim nếu có đủ chi tiết
+      var nomP = viaNominatim().catch(function () { markNominatimBlocked(); return ''; });
+      var phoP = viaPhoton().catch(function () { return ''; });
+      p = nomP.then(function (name) { return name || phoP; });
     }
     return p.then(function (name) {
       var res = { success: true, displayName: name || (lat.toFixed(6) + ', ' + lng.toFixed(6)) };
-      cachePut(key, res);
+      if (name) cachePut(key, res);
       return res;
     });
   };
