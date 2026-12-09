@@ -777,6 +777,18 @@
       .then(function () {}, function () {});
   };
 
+  // Dùng cho chế độ "Chuyến đi trực tiếp": bù quãng đường theo đường thật nếu GPS bị gián đoạn
+  window.__hdOsrmGap = function (lat1, lng1, lat2, lng2) {
+    return osrmRoute(lat1, lng1, lat2, lng2);
+  };
+
+  // Dùng cho chế độ "Chuyến đi trực tiếp": lấy thời tiết 2 đầu để áp phụ thu mưa & cảnh báo
+  window.__hdWeatherPair = function (oLat, oLng, dLat, dLng) {
+    return Promise.all([weatherAt(oLat, oLng), weatherAt(dLat, dLng)]).then(function (r) {
+      return { origin: r[0], dest: r[1] };
+    });
+  };
+
   // Đánh thức Apps Script sớm (ngay khi người dùng bắt đầu nhập địa chỉ) để tránh
   // bị "khởi động lạnh" đúng lúc bấm "Tính tiền". Chỉ gọi tối đa ~1 lần/phút.
   window.__hdPrewarm = function () {
