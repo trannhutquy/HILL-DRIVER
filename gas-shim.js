@@ -15,7 +15,7 @@
   'use strict';
   var CFG = window.HD_CONFIG || {};
   var TIMEOUT_MS = 60000;      // Apps Script đôi khi phản hồi chậm (khởi động lạnh)
-  var DIRECT_TIMEOUT_MS = 9000; // gọi trực tiếp dịch vụ bản đồ: quá 9s thì quay về cách cũ
+  var DIRECT_TIMEOUT_MS = 4500; // giảm từ 9s xuống 4.5s để trên 4G không bị treo chờ lâu
 
   var NOMINATIM = 'https://nominatim.openstreetmap.org';
   // Dịch vụ dự phòng: Photon (komoot) cũng dùng dữ liệu OpenStreetMap nhưng
@@ -23,6 +23,7 @@
   // chặn hơn Nominatim. Dùng khi Nominatim báo bận/chặn (HTTP 403, 429...).
   var PHOTON = 'https://photon.komoot.io';
   var OSRM = 'https://router.project-osrm.org';
+  var OSRM_BACKUP = 'https://routing.openstreetmap.de/routed-car';
   var METEO = 'https://api.open-meteo.com/v1/forecast';
   // Bán kính ưu tiên (không phải giới hạn cứng): địa chỉ quanh vị trí hiện tại
   // được xếp hạng trước, nhưng điểm đến ở xa vẫn tìm thấy (trước đây dùng
@@ -430,7 +431,12 @@
           res[idx] = items || [];
           got++;
           if (got === 2) return finish();
-          if (!waitAll && res[idx].length && !timer) timer = setTimeout(finish, SUGGEST_GRACE_MS);
+          if (res[idx].length && !timer) {
+            // Trên 4G (IP chung CGNAT), Nominatim rất dễ bị nghẽn nhiều giây:
+            // nếu 1 bên đã có kết quả, chỉ chờ bên kia tối đa 750ms (geocode) hoặc SUGGEST_GRACE_MS (gợi ý).
+            var grace = waitAll ? (idx === 0 ? 180 : 750) : SUGGEST_GRACE_MS;
+            timer = setTimeout(finish, grace);
+          }
         });
       });
     });
@@ -561,23 +567,65 @@
 
   // Cache tuyến đường ngắn hạn: cùng 1 chuyến bấm lại / sửa đồ ăn / đổi phụ thu
   // sẽ không phải gọi OSRM lại -> kết quả hiện ra gần như tức thì.
-  var ROUTE_TTL = 3 * 60 * 1000; // 3 phút
+  var ROUTE_TTL = 5 * 60 * 1000; // 5 phút
   var ROUTE_MEM = {};
 
+  function fetchOneOsrm_(baseUrl, coordsPath, timeoutMs) {
+    var url = baseUrl + '/route/v1/driving/' + coordsPath + '?overview=simplified&geometries=polyline';
+    return fetchJson(url, timeoutMs).then(function (json) {
+      if (!json || json.code !== 'Ok' || !json.routes || !json.routes.length) throw new Error('no route');
+      var r = json.routes[0];
+      return { distanceKm: r.distance / 1000, durationMin: r.duration / 60, path: decodePolyline(r.geometry) };
+    });
+  }
+
+  // Đua song song có trễ (hedged request) cho 4G:
+  // - Gọi máy chủ OSRM chính trước (payload nhẹ overview=simplified, giữ nguyên 100% quãng đường).
+  // - Nếu quá 1.8s trên 4G chưa trả lời (hoặc lỗi sớm) -> gọi thêm máy chủ dự phòng OSM.de, bên nào về trước lấy luôn!
   function osrmRoute(oLat, oLng, dLat, dLng) {
     var key = Number(oLat).toFixed(5) + ',' + Number(oLng).toFixed(5) + ';' +
               Number(dLat).toFixed(5) + ',' + Number(dLng).toFixed(5);
     var hit = ROUTE_MEM[key];
     if (hit && Date.now() - hit.t < ROUTE_TTL) return Promise.resolve(hit.v);
     if (ROUTE_INFLIGHT[key]) return ROUTE_INFLIGHT[key];
-    var url = OSRM + '/route/v1/driving/' + oLng + ',' + oLat + ';' + dLng + ',' + dLat + '?overview=full&geometries=polyline';
-    var out = fetchJson(url, 12000).then(function (json) {
-      if (!json || json.code !== 'Ok' || !json.routes || !json.routes.length) throw new Error('no route');
-      var r = json.routes[0];
-      var v = { distanceKm: r.distance / 1000, durationMin: r.duration / 60, path: decodePolyline(r.geometry) };
-      ROUTE_MEM[key] = { t: Date.now(), v: v };
-      return v;
+    var coordsPath = oLng + ',' + oLat + ';' + dLng + ',' + dLat;
+
+    var out = new Promise(function (resolve, reject) {
+      var settled = false;
+      var failures = 0;
+      var backupStarted = false;
+      var hedgeTimer = null;
+
+      function win(v) {
+        if (settled) return;
+        settled = true;
+        if (hedgeTimer) clearTimeout(hedgeTimer);
+        ROUTE_MEM[key] = { t: Date.now(), v: v };
+        resolve(v);
+      }
+      function lose(err) {
+        failures++;
+        if (!backupStarted) {
+          startBackup();
+          return;
+        }
+        if (!settled && failures >= 2) {
+          settled = true;
+          if (hedgeTimer) clearTimeout(hedgeTimer);
+          reject(err || new Error('no route'));
+        }
+      }
+      function startBackup() {
+        if (backupStarted || settled) return;
+        backupStarted = true;
+        if (hedgeTimer) { clearTimeout(hedgeTimer); hedgeTimer = null; }
+        fetchOneOsrm_(OSRM_BACKUP, coordsPath, 5500).then(win, lose);
+      }
+
+      hedgeTimer = setTimeout(startBackup, 1800);
+      fetchOneOsrm_(OSRM, coordsPath, 5500).then(win, lose);
     });
+
     ROUTE_INFLIGHT[key] = out;
     function clearRouteInflight() { delete ROUTE_INFLIGHT[key]; }
     out.then(clearRouteInflight, clearRouteInflight);
@@ -594,8 +642,9 @@
   // - Kèm cảm giác như/độ ẩm/gió/mây để hiển thị chi tiết, đúng hơn.
   // - Cache 5 phút theo ô ~1km: bấm lại hoặc vừa tính tiền xong không gọi API liên tục.
   // ------------------------------------------------------------------
-  var WX_TTL = 5 * 60 * 1000;
+  var WX_TTL = 10 * 60 * 1000; // 10 phút theo ô ~2km (tận dụng tối đa dữ liệu badge thời tiết đã tải lúc mở app)
   var WX_MEM = {};
+  var WX_INFLIGHT = {};
   var WX_RAIN_CODES = [51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 95, 96, 99];
   var WX_STORM_CODES = [95, 96, 99];
   var WX_CLOUD_CODES = [2, 3, 45, 48];
@@ -715,24 +764,29 @@
     };
   }
 
-  function weatherFetch(lat, lng) {
+  function weatherFetch(lat, lng, timeoutMs) {
     lat = Number(lat); lng = Number(lng);
     if (isNaN(lat) || isNaN(lng)) return Promise.reject(new Error('toạ độ lỗi'));
-    var key = (Math.round(lat * 100) / 100) + ',' + (Math.round(lng * 100) / 100);
+    var key = (Math.round(lat * 50) / 50) + ',' + (Math.round(lng * 50) / 50);
     var hit = WX_MEM[key];
     if (hit && Date.now() - hit.t < WX_TTL) return Promise.resolve(hit.v);
+    if (WX_INFLIGHT[key]) return WX_INFLIGHT[key];
     var url = METEO + '?latitude=' + lat + '&longitude=' + lng + '&' + WX_FIELDS;
-    return fetchJson(url, 6000).then(function (j) {
+    var p = fetchJson(url, timeoutMs || 4500).then(function (j) {
       var w = wxNormalize(j);
       WX_MEM[key] = { t: Date.now(), v: w };
       return w;
     });
+    WX_INFLIGHT[key] = p;
+    function clearWx() { delete WX_INFLIGHT[key]; }
+    p.then(clearWx, clearWx);
+    return p;
   }
 
   // Dùng cho tính tiền: giữ đúng dạng {code, precipitation} mà server đang đọc,
   // nhưng đã gộp nowcast 15 phút -> bắt được lúc mưa vừa bắt đầu.
   function weatherAt(lat, lng) {
-    return weatherFetch(lat, lng).then(function (w) {
+    return weatherFetch(lat, lng, 4000).then(function (w) {
       return {
         code: w.code,
         precipitation: w.precipitation,
@@ -743,21 +797,42 @@
     }).catch(function () { return null; });
   }
 
+  function withWaitCap_(promise, maxMs, fallbackVal) {
+    return new Promise(function (resolve) {
+      var done = false;
+      var t = setTimeout(function () {
+        if (!done) { done = true; resolve(fallbackVal); }
+      }, maxMs);
+      promise.then(function (v) {
+        if (!done) { done = true; clearTimeout(t); resolve(v); }
+      }, function () {
+        if (!done) { done = true; clearTimeout(t); resolve(fallbackVal); }
+      });
+    });
+  }
+
   // Badge thời tiết: gọi trực tiếp từ điện thoại (nhanh, không qua Apps Script).
   // Lỗi mạng -> run() tự quay về Apps Script như cũ.
   DIRECT.getWeatherIcon = function (lat, lng) {
-    return weatherFetch(lat, lng);
+    return weatherFetch(lat, lng, 5000);
   };
 
-  // Tính tiền: đường đi + thời tiết 2 đầu chạy SONG SONG ngay trên điện thoại,
-  // rồi gửi lên Apps Script đúng 1 lần để áp bảng giá / phụ thu.
+  // Tính tiền tối ưu cho 4G:
+  // - Đường đi OSRM và thời tiết chạy song song; nếu 2 điểm gần nhau (<3.5km) dùng chung 1 lần hỏi thời tiết.
+  // - Ngay khi OSRM có quãng đường, chỉ chờ thời tiết thêm tối đa 650ms (tránh Open-Meteo chậm trên 4G giữ chân cả chuyến).
   DIRECT.calculateFare = function (oLat, oLng, oLabel, dLat, dLng, dLabel, username) {
     oLat = Number(oLat); oLng = Number(oLng); dLat = Number(dLat); dLng = Number(dLng);
     if (isNaN(oLat) || isNaN(oLng) || isNaN(dLat) || isNaN(dLng)) return Promise.reject(new Error('toạ độ lỗi'));
-    return Promise.all([osrmRoute(oLat, oLng, dLat, dLng), weatherAt(oLat, oLng), weatherAt(dLat, dLng)])
-      .then(function (r) {
-        var route = r[0];
-        var hint = { origin: r[1], dest: r[2] };
+    var sameArea = haversineKm(oLat, oLng, dLat, dLng) < 3.5;
+    var wxOriginP = weatherAt(oLat, oLng);
+    var wxDestP = sameArea ? wxOriginP : weatherAt(dLat, dLng);
+
+    return osrmRoute(oLat, oLng, dLat, dLng).then(function (route) {
+      return Promise.all([
+        withWaitCap_(wxOriginP, 650, null),
+        withWaitCap_(wxDestP, 650, null)
+      ]).then(function (wx) {
+        var hint = { origin: wx[0], dest: wx[1] };
         return callApi('calculateFareFast', [oLat, oLng, oLabel, dLat, dLng, dLabel, username, route.distanceKm, route.durationMin, hint])
           .then(function (res) {
             if (res && res.success) { res.path = route.path; return res; }
@@ -765,6 +840,7 @@
             return res; // lỗi nghiệp vụ khác: trả nguyên cho giao diện hiển thị
           });
       });
+    });
   };
 
   // Tải trước tuyến đường + thời tiết khi đã có đủ 2 toạ độ (người dùng vừa chọn
@@ -789,10 +865,10 @@
     });
   };
 
-  // Đánh thức Apps Script sớm (ngay khi người dùng bắt đầu nhập địa chỉ) để tránh
-  // bị "khởi động lạnh" đúng lúc bấm "Tính tiền". Chỉ gọi tối đa ~1 lần/phút.
+  // Đánh thức Apps Script sớm (ngay khi người dùng chạm ô địa chỉ / bật màn hình) để tránh
+  // bị "khởi động lạnh" + mở sẵn kết nối TLS trên 4G trước lúc bấm "Tính tiền".
   window.__hdPrewarm = function () {
-    if (Date.now() - lastApiAt < 60 * 1000) return Promise.resolve();
+    if (Date.now() - lastApiAt < 45 * 1000) return Promise.resolve();
     return callApi('ping', []).then(function () {}, function () {});
   };
 
@@ -827,13 +903,15 @@
   }
 
   // ------------------------------------------------------------------
-  // 3) ĐÁNH THỨC APPS SCRIPT khi mở lại app sau >4 phút không dùng
+  // 3) ĐÁNH THỨC APPS SCRIPT sớm ngay khi bật lại màn hình điện thoại (>75 giây nghỉ)
   // ------------------------------------------------------------------
-  document.addEventListener('visibilitychange', function () {
-    if (document.visibilityState === 'visible' && Date.now() - lastApiAt > 4 * 60 * 1000) {
+  function prewarmOnResume_() {
+    if (document.visibilityState === 'visible' && Date.now() - lastApiAt > 75 * 1000) {
       callApi('ping', []).catch(function () {});
     }
-  });
+  }
+  document.addEventListener('visibilitychange', prewarmOnResume_);
+  window.addEventListener('focus', prewarmOnResume_);
 
   window.google = window.google || {};
   window.google.script = window.google.script || {};
