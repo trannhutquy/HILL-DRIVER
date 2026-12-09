@@ -1623,6 +1623,124 @@
       margin-bottom: 16px;
     }
 
+    /* Modal cài đặt: hiện nội dung ở giữa màn hình và khoá nền phía sau */
+    body.settings-modal-open {
+      overflow: hidden;
+      touch-action: none;
+    }
+    .settings-modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 2050;
+      background: rgba(15, 23, 42, 0.56);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overscroll-behavior: contain;
+    }
+    .settings-modal-overlay.hidden { display: none; }
+    .settings-modal-card {
+      width: 100%;
+      max-width: 460px;
+      max-height: min(84vh, 680px);
+      background: #fff;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 20px;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.32);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: settingsModalIn 0.18s ease-out;
+    }
+    @keyframes settingsModalIn {
+      from { opacity: 0; transform: scale(0.95) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .settings-modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px 12px 18px;
+      border-bottom: 1px solid #e9ecf2;
+      flex-shrink: 0;
+    }
+    .settings-modal-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #1e293b;
+      line-height: 1.3;
+      min-width: 0;
+    }
+    .settings-modal-close {
+      width: 34px;
+      height: 34px;
+      min-width: 34px;
+      padding: 0;
+      margin: 0;
+      border: none;
+      border-radius: 50%;
+      background: #f1f5f9;
+      color: #475569;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 34px;
+      text-align: center;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+    .settings-modal-close:hover { background: #e2e8f0; color: #0f172a; }
+    .settings-modal-close:active { transform: scale(0.92); }
+    .settings-modal-body {
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      padding: 16px 18px 20px;
+      touch-action: pan-y;
+    }
+    .settings-modal-body .settings-panel {
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      padding: 0;
+      margin-bottom: 0;
+    }
+    .settings-modal-body .settings-panel > h3 {
+      display: none;
+    }
+    body.dark .settings-modal-overlay {
+      background: rgba(5, 8, 22, 0.74);
+    }
+    body.dark .settings-modal-card {
+      background: #171b2e;
+      border-color: #332c50;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+    }
+    body.dark .settings-modal-head {
+      border-bottom-color: #2b2545;
+    }
+    body.dark .settings-modal-title {
+      color: #eef1ff;
+    }
+    body.dark .settings-modal-close {
+      background: #252042;
+      color: #cbd5e1;
+    }
+    body.dark .settings-modal-close:hover {
+      background: #332c5a;
+      color: #fff;
+    }
+    body.dark .settings-modal-body .settings-panel {
+      background: transparent;
+      border: none;
+    }
+
     /* ===== GIAO DIỆN QUẢN TRỊ (ADMIN) ===== */
     #adminGrid .settings-panel { margin-bottom: 0; }
     #adminShell { padding-bottom: 84px; } /* điện thoại: chừa chỗ cho thanh tab admin cố định phía dưới */
@@ -3397,7 +3515,16 @@
         <div class="hint" id="appVersionHint">Bấm vào để kiểm tra bản cập nhật mới.</div>
         <button type="button" id="appUpdateBtn" class="hidden" onclick="applyAppUpdate()" style="margin-top:10px">Cập nhật ngay</button>
       </div>
+    </div>
 
+    <!-- Modal cài đặt: hiện nội dung ở giữa màn hình và khoá nền phía sau -->
+    <div class="settings-modal-overlay hidden" id="settingsModalOverlay" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle" onclick="if (event.target === this) closeSettingsModal()">
+      <div class="settings-modal-card" onclick="event.stopPropagation()">
+        <div class="settings-modal-head">
+          <div class="settings-modal-title" id="settingsModalTitle">Cài đặt</div>
+          <button type="button" class="settings-modal-close" onclick="closeSettingsModal()" aria-label="Đóng">✕</button>
+        </div>
+        <div class="settings-modal-body" id="settingsModalBody">
       <!-- Panel: Lịch sử -->
       <div class="settings-panel hidden" id="historyPanel">
         <h3>Lịch sử đơn hàng (chỉ lưu 7 ngày gần nhất)</h3>
@@ -3557,6 +3684,8 @@
         </div>
         <button id="roundingSaveBtn" onclick="saveRoundingConfig()">Lưu cài đặt làm tròn</button>
         <div class="error" id="roundingError"></div>
+      </div>
+        </div>
       </div>
     </div>
 
@@ -3849,7 +3978,7 @@
     const ONBOARD_KEY = 'taxiapp_onboarded';
     // Phiên bản app hiển thị ở tab Cài đặt. Mỗi lần phát hành bản mới, tăng số này
     // ĐỒNG THỜI với VERSION trong sw.js để người dùng nhận được bản cập nhật.
-    const APP_VERSION = 'v23';
+    const APP_VERSION = 'v24';
     const fieldCoords = { origin: null, destination: null };
     // Tải trước để bấm "Tính tiền" nhanh hơn:
     // - prefetchedGeo: toạ độ đã tìm sẵn trong lúc người dùng đang gõ địa chỉ
@@ -5566,6 +5695,7 @@
     }
 
     function switchTab(tabId) {
+      if (tabId !== 'settingsTab') closeSettingsModal();
       document.querySelectorAll('.tab-content').forEach(function(el) { el.classList.remove('active'); });
       document.getElementById(tabId).classList.add('active');
 
@@ -6388,12 +6518,7 @@
       document.getElementById('resultBox').classList.add('hidden');
       document.getElementById('mapPlaceholder').classList.remove('hidden');
       document.getElementById('map').classList.add('hidden');
-      document.getElementById('historyPanel').classList.add('hidden');
-      document.getElementById('tierPanel').classList.add('hidden');
-      document.getElementById('bankPanel').classList.add('hidden');
-      document.getElementById('timeSurchargePanel').classList.add('hidden');
-      document.getElementById('rainPanel').classList.add('hidden');
-      document.getElementById('weatherWarningPanel').classList.add('hidden');
+      closeSettingsModal();
       document.getElementById('adminShell').classList.add('hidden');
         document.getElementById('adminBottomNav').classList.add('hidden');
       stopRegionalWeatherAutoRefresh();
@@ -7556,13 +7681,7 @@
         .withSuccessHandler(function() {
           resetAfterConfirmedOrder();
           switchTab('settingsTab');
-          document.getElementById('historyPanel').classList.remove('hidden');
-          document.getElementById('tierPanel').classList.add('hidden');
-          document.getElementById('bankPanel').classList.add('hidden');
-          document.getElementById('timeSurchargePanel').classList.add('hidden');
-          document.getElementById('rainPanel').classList.add('hidden');
-          document.getElementById('weatherWarningPanel').classList.add('hidden');
-          loadHistory();
+          openSettingsModal('historyPanel', loadHistory);
           sendShipFeeToMoneyBook_(shipFeeForMoneyBook, shipReqId);
         })
         .withFailureHandler(function(err) {
@@ -8090,20 +8209,49 @@
       location.reload();
     }
 
+    // ================= MODAL CÀI ĐẶT (HIỆN GIỮA MÀN HÌNH & KHOÁ NỀN) =================
+    const SETTINGS_PANEL_IDS_ = [
+      'historyPanel', 'changePasswordPanel', 'tierPanel', 'timeSurchargePanel',
+      'rainPanel', 'weatherWarningPanel', 'bankPanel', 'roundingPanel'
+    ];
+
+    function openSettingsModal(panelId, onOpen) {
+      SETTINGS_PANEL_IDS_.forEach(function(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('hidden', id !== panelId);
+      });
+      const panel = document.getElementById(panelId);
+      const heading = panel ? panel.querySelector('h3') : null;
+      const titleEl = document.getElementById('settingsModalTitle');
+      if (titleEl) titleEl.textContent = heading ? heading.textContent.trim() : 'Cài đặt';
+      const overlay = document.getElementById('settingsModalOverlay');
+      const body = document.getElementById('settingsModalBody');
+      if (body) body.scrollTop = 0;
+      if (overlay) overlay.classList.remove('hidden');
+      document.body.classList.add('settings-modal-open');
+      if (typeof onOpen === 'function') onOpen();
+    }
+
+    function closeSettingsModal() {
+      const overlay = document.getElementById('settingsModalOverlay');
+      if (overlay) overlay.classList.add('hidden');
+      SETTINGS_PANEL_IDS_.forEach(function(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
+      document.body.classList.remove('settings-modal-open');
+    }
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        const overlay = document.getElementById('settingsModalOverlay');
+        if (overlay && !overlay.classList.contains('hidden')) closeSettingsModal();
+      }
+    });
+
     // ================= CÀI ĐẶT: LỊCH SỬ ĐƠN HÀNG =================
     function toggleHistoryPanel() {
-      const panel = document.getElementById('historyPanel');
-      document.getElementById('tierPanel').classList.add('hidden');
-      document.getElementById('bankPanel').classList.add('hidden');
-      document.getElementById('timeSurchargePanel').classList.add('hidden');
-      document.getElementById('rainPanel').classList.add('hidden');
-      document.getElementById('weatherWarningPanel').classList.add('hidden');
-      document.getElementById('roundingPanel').classList.add('hidden');
-      document.getElementById('changePasswordPanel').classList.add('hidden');
-      panel.classList.toggle('hidden');
-      if (!panel.classList.contains('hidden')) {
-        loadHistory();
-      }
+      openSettingsModal('historyPanel', loadHistory);
     }
 
     function loadHistory() {
@@ -8170,18 +8318,7 @@
     }
 
     function toggleTierPanel() {
-      const panel = document.getElementById('tierPanel');
-      document.getElementById('historyPanel').classList.add('hidden');
-      document.getElementById('bankPanel').classList.add('hidden');
-      document.getElementById('timeSurchargePanel').classList.add('hidden');
-      document.getElementById('rainPanel').classList.add('hidden');
-      document.getElementById('weatherWarningPanel').classList.add('hidden');
-      document.getElementById('roundingPanel').classList.add('hidden');
-      document.getElementById('changePasswordPanel').classList.add('hidden');
-      panel.classList.toggle('hidden');
-      if (!panel.classList.contains('hidden')) {
-        loadTiers();
-      }
+      openSettingsModal('tierPanel', loadTiers);
     }
 
     function loadTiers() {
@@ -8301,18 +8438,7 @@
     let tsRowSeq = 0;
 
     function toggleTimeSurchargePanel() {
-      const panel = document.getElementById('timeSurchargePanel');
-      document.getElementById('historyPanel').classList.add('hidden');
-      document.getElementById('tierPanel').classList.add('hidden');
-      document.getElementById('bankPanel').classList.add('hidden');
-      document.getElementById('rainPanel').classList.add('hidden');
-      document.getElementById('weatherWarningPanel').classList.add('hidden');
-      document.getElementById('roundingPanel').classList.add('hidden');
-      document.getElementById('changePasswordPanel').classList.add('hidden');
-      panel.classList.toggle('hidden');
-      if (!panel.classList.contains('hidden')) {
-        loadTimeSurcharges();
-      }
+      openSettingsModal('timeSurchargePanel', loadTimeSurcharges);
     }
 
     function loadTimeSurcharges() {
@@ -8430,18 +8556,7 @@
 
     // ================= CÀI ĐẶT: PHỤ THU TỰ ĐỘNG KHI TRỜI MƯA =================
     function toggleRainPanel() {
-      const panel = document.getElementById('rainPanel');
-      document.getElementById('historyPanel').classList.add('hidden');
-      document.getElementById('tierPanel').classList.add('hidden');
-      document.getElementById('bankPanel').classList.add('hidden');
-      document.getElementById('timeSurchargePanel').classList.add('hidden');
-      document.getElementById('weatherWarningPanel').classList.add('hidden');
-      document.getElementById('roundingPanel').classList.add('hidden');
-      document.getElementById('changePasswordPanel').classList.add('hidden');
-      panel.classList.toggle('hidden');
-      if (!panel.classList.contains('hidden')) {
-        loadRainSurcharge();
-      }
+      openSettingsModal('rainPanel', loadRainSurcharge);
     }
 
     function loadRainSurcharge() {
@@ -8525,18 +8640,7 @@
 
     // ================= CÀI ĐẶT: CẢNH BÁO THỜI TIẾT XẤU CHO CHUYẾN DÀI =================
     function toggleWeatherWarningPanel() {
-      const panel = document.getElementById('weatherWarningPanel');
-      document.getElementById('historyPanel').classList.add('hidden');
-      document.getElementById('tierPanel').classList.add('hidden');
-      document.getElementById('bankPanel').classList.add('hidden');
-      document.getElementById('timeSurchargePanel').classList.add('hidden');
-      document.getElementById('rainPanel').classList.add('hidden');
-      document.getElementById('roundingPanel').classList.add('hidden');
-      document.getElementById('changePasswordPanel').classList.add('hidden');
-      panel.classList.toggle('hidden');
-      if (!panel.classList.contains('hidden')) {
-        loadWeatherWarningConfig();
-      }
+      openSettingsModal('weatherWarningPanel', loadWeatherWarningConfig);
     }
 
     function loadWeatherWarningConfig() {
@@ -8593,53 +8697,22 @@
     let bankInfo = { bankId: '', accountNo: '', accountName: '' };
 
     function toggleBankPanel() {
-      const panel = document.getElementById('bankPanel');
-      document.getElementById('historyPanel').classList.add('hidden');
-      document.getElementById('tierPanel').classList.add('hidden');
-      document.getElementById('timeSurchargePanel').classList.add('hidden');
-      document.getElementById('rainPanel').classList.add('hidden');
-      document.getElementById('weatherWarningPanel').classList.add('hidden');
-      document.getElementById('roundingPanel').classList.add('hidden');
-      document.getElementById('changePasswordPanel').classList.add('hidden');
-      panel.classList.toggle('hidden');
-      if (!panel.classList.contains('hidden')) {
-        loadBankInfo();
-      }
+      openSettingsModal('bankPanel', loadBankInfo);
     }
 
     // ================= CÀI ĐẶT: LÀM TRÒN TIỀN TỰ ĐỘNG =================
     function toggleRoundingPanel() {
-      const panel = document.getElementById('roundingPanel');
-      document.getElementById('historyPanel').classList.add('hidden');
-      document.getElementById('tierPanel').classList.add('hidden');
-      document.getElementById('bankPanel').classList.add('hidden');
-      document.getElementById('timeSurchargePanel').classList.add('hidden');
-      document.getElementById('rainPanel').classList.add('hidden');
-      document.getElementById('weatherWarningPanel').classList.add('hidden');
-      document.getElementById('changePasswordPanel').classList.add('hidden');
-      panel.classList.toggle('hidden');
-      if (!panel.classList.contains('hidden')) {
-        loadRoundingConfig(true);
-      }
+      openSettingsModal('roundingPanel', function() { loadRoundingConfig(true); });
     }
 
     // ================= CÀI ĐẶT: ĐỔI MẬT KHẨU =================
     function toggleChangePasswordPanel() {
-      const panel = document.getElementById('changePasswordPanel');
-      document.getElementById('historyPanel').classList.add('hidden');
-      document.getElementById('tierPanel').classList.add('hidden');
-      document.getElementById('bankPanel').classList.add('hidden');
-      document.getElementById('timeSurchargePanel').classList.add('hidden');
-      document.getElementById('rainPanel').classList.add('hidden');
-      document.getElementById('weatherWarningPanel').classList.add('hidden');
-      document.getElementById('roundingPanel').classList.add('hidden');
-      panel.classList.toggle('hidden');
-      if (!panel.classList.contains('hidden')) {
+      openSettingsModal('changePasswordPanel', function() {
         document.getElementById('oldPasswordInput').value = '';
         document.getElementById('newPasswordInput').value = '';
         document.getElementById('newPasswordInput2').value = '';
         document.getElementById('changePasswordError').textContent = '';
-      }
+      });
     }
 
     function saveChangePassword() {
