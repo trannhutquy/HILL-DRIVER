@@ -47,7 +47,15 @@
     }
     var ctrl = ('AbortController' in window) ? new AbortController() : null;
     var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, TIMEOUT_MS) : null;
-    lastApiAt = Date.now();
+    var t0 = Date.now();
+    var isPingOnly = payload && payload.fn === 'ping' && !payload.batch;
+    lastApiAt = t0;
+
+    function reportPost(ok) {
+      if (typeof window.__hdReportMetric !== 'function') return;
+      var ms = Date.now() - t0;
+      window.__hdReportMetric(isPingOnly ? 'net' : 'data', ms, ok);
+    }
 
     // Dùng text/plain để trình duyệt coi là "simple request" -> KHÔNG bị preflight CORS
     // (Apps Script không xử lý được preflight OPTIONS).
@@ -67,9 +75,11 @@
       try { json = JSON.parse(text); } catch (e) {
         throw new Error('Máy chủ trả dữ liệu không hợp lệ. Hãy kiểm tra Web App đã triển khai với quyền truy cập "Bất kỳ ai" (Anyone).');
       }
+      reportPost(true);
       return json;
     }).catch(function (err) {
       if (timer) clearTimeout(timer);
+      reportPost(false);
       if (err && err.name === 'AbortError') throw new Error('Máy chủ phản hồi quá lâu. Vui lòng thử lại.');
       if (err instanceof TypeError) throw new Error('Không kết nối được máy chủ. Kiểm tra mạng hoặc quyền truy cập của Web App.');
       throw err;
@@ -129,13 +139,21 @@
   function fetchJson(url, timeoutMs) {
     var ctrl = ('AbortController' in window) ? new AbortController() : null;
     var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, timeoutMs || DIRECT_TIMEOUT_MS) : null;
+    var t0 = Date.now();
     return fetch(url, { signal: ctrl ? ctrl.signal : undefined, credentials: 'omit' })
       .then(function (res) {
         if (!res.ok) throw new Error('HTTP ' + res.status);
         return res.json();
       })
-      .then(function (j) { if (timer) clearTimeout(timer); return j; },
-            function (e) { if (timer) clearTimeout(timer); throw e; });
+      .then(function (j) {
+        if (timer) clearTimeout(timer);
+        if (typeof window.__hdReportMetric === 'function') window.__hdReportMetric('net', Date.now() - t0, true);
+        return j;
+      }, function (e) {
+        if (timer) clearTimeout(timer);
+        if (typeof window.__hdReportMetric === 'function') window.__hdReportMetric('net', Date.now() - t0, false);
+        throw e;
+      });
   }
 
   // Cache nhỏ trong bộ nhớ + localStorage (6 giờ) để gõ lại / bấm lại cùng địa chỉ là có ngay

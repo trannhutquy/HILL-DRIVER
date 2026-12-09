@@ -632,6 +632,121 @@
       transition: background 0.18s ease;
     }
     .logout:hover { background: #fdecea; transform: none; box-shadow: none; }
+
+    /* ===== BIỂU ĐỒ TRÒN ĐỘ ỔN ĐỊNH APP (TOPBAR) ===== */
+    .stability-ring-btn {
+      position: relative;
+      width: 38px;
+      height: 38px;
+      min-width: 38px;
+      padding: 0;
+      margin: 0;
+      border: none;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.10);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s ease, box-shadow 0.18s ease;
+      flex-shrink: 0;
+    }
+    .stability-ring-btn:hover { transform: scale(1.06); box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16); }
+    .stability-ring-btn:active { transform: scale(0.94); }
+    .stability-ring-svg { width: 38px; height: 38px; transform: rotate(-90deg); display: block; }
+    .stability-ring-track { fill: none; stroke: #e2e8f0; stroke-width: 3.4; }
+    .stability-ring-arc {
+      fill: none;
+      stroke: #16A34A;
+      stroke-width: 3.4;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.45s cubic-bezier(.22,1,.36,1), stroke 0.3s ease;
+    }
+    .stability-ring-pct {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+      color: #166534;
+      pointer-events: none;
+    }
+    body.dark .stability-ring-btn {
+      background: #1d1836;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.42);
+    }
+    body.dark .stability-ring-track { stroke: #312a52; }
+    body.dark .stability-ring-pct { color: #86efac; }
+
+    /* Chi tiết độ ổn định trong hộp thoại */
+    .stability-hero {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 4px 0 14px;
+      border-bottom: 1px solid #e9ecf2;
+      margin-bottom: 14px;
+    }
+    .stability-hero-ring { position: relative; width: 84px; height: 84px; flex-shrink: 0; }
+    .stability-hero-ring svg { width: 84px; height: 84px; transform: rotate(-90deg); display: block; }
+    .stability-hero-track { fill: none; stroke: #e2e8f0; stroke-width: 7; }
+    .stability-hero-arc {
+      fill: none;
+      stroke: #16A34A;
+      stroke-width: 7;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.5s cubic-bezier(.22,1,.36,1), stroke 0.3s ease;
+    }
+    .stability-hero-pct {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 800;
+      color: #166534;
+    }
+    .stability-hero-info { min-width: 0; }
+    .stability-hero-status { font-size: 16px; font-weight: 700; color: #1e293b; margin-bottom: 4px; }
+    .stability-hero-sub { font-size: 12.5px; color: #64748b; line-height: 1.45; }
+    .stability-metric { margin-bottom: 12px; }
+    .stability-metric-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 13.5px;
+      margin-bottom: 5px;
+    }
+    .stability-metric-name { font-weight: 600; color: #334155; }
+    .stability-metric-val { font-size: 12.5px; font-weight: 700; color: #475569; }
+    .stability-bar { height: 7px; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
+    .stability-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: #16A34A;
+      transition: width 0.45s cubic-bezier(.22,1,.36,1), background 0.3s ease;
+    }
+    body.dark .stability-hero { border-bottom-color: #2b2545; }
+    body.dark .stability-hero-track, body.dark .stability-bar { background: #2b2545; stroke: #2b2545; }
+    body.dark .stability-hero-status { color: #eef1ff; }
+    body.dark .stability-hero-sub { color: #94a3b8; }
+    body.dark .stability-metric-name { color: #e2e8f0; }
+    body.dark .stability-metric-val { color: #cbd5e1; }
+
+    /* Mục đăng xuất trong Cài đặt */
+    .settings-item-danger { color: #d32f2f; font-weight: 600; }
+    .settings-item-danger .settings-item-icon { background: #fdecea; color: #d32f2f; }
+    .settings-item-danger:hover { background: #fff5f5; }
+    body.dark .settings-item-danger { color: #f87171; }
+    body.dark .settings-item-danger .settings-item-icon { background: #3b1c26; color: #f87171; }
+    body.dark .settings-item-danger:hover { background: #2e1925; }
     .result {
       margin-top: 20px;
       padding: 18px;
@@ -3296,7 +3411,13 @@
           <span class="weather-badge hidden" id="weatherBadge" onclick="loadWeatherIcon()" title="Thời tiết hiện tại (bấm để làm mới)">
             <span id="weatherIcon" class="state-sun"></span><span class="weather-temp" id="weatherTemp"></span><span class="weather-rain-hint hidden" id="weatherRainHint"></span>
           </span>
-          <button class="logout" onclick="doLogout()">Đăng xuất</button>
+          <button type="button" class="stability-ring-btn" data-stability-ring onclick="openStabilityModal()" title="Độ ổn định của app (bấm để xem chi tiết)" aria-label="Độ ổn định của app">
+            <svg class="stability-ring-svg" viewBox="0 0 38 38" aria-hidden="true">
+              <circle class="stability-ring-track" cx="19" cy="19" r="15.5"></circle>
+              <circle class="stability-ring-arc" data-stability-arc cx="19" cy="19" r="15.5" stroke-dasharray="97.39" stroke-dashoffset="97.39"></circle>
+            </svg>
+            <span class="stability-ring-pct" data-stability-pct>--</span>
+          </button>
         </div>
       </div>
       <h2>Tính Tiền Xe Đo Ngoài</h2>
@@ -3434,7 +3555,13 @@
     <div class="card tab-content" id="settingsTab">
       <div class="topbar">
         <span>Cài đặt</span>
-        <button class="logout" onclick="doLogout()">Đăng xuất</button>
+        <button type="button" class="stability-ring-btn" data-stability-ring onclick="openStabilityModal()" title="Độ ổn định của app (bấm để xem chi tiết)" aria-label="Độ ổn định của app">
+          <svg class="stability-ring-svg" viewBox="0 0 38 38" aria-hidden="true">
+            <circle class="stability-ring-track" cx="19" cy="19" r="15.5"></circle>
+            <circle class="stability-ring-arc" data-stability-arc cx="19" cy="19" r="15.5" stroke-dasharray="97.39" stroke-dashoffset="97.39"></circle>
+          </svg>
+          <span class="stability-ring-pct" data-stability-pct>--</span>
+        </button>
       </div>
 
       <div class="profile-block">
@@ -3522,6 +3649,15 @@
         </div>
         <div class="hint" id="appVersionHint">Bấm vào để kiểm tra bản cập nhật mới.</div>
         <button type="button" id="appUpdateBtn" class="hidden" onclick="applyAppUpdate()" style="margin-top:10px">Cập nhật ngay</button>
+      </div>
+
+      <div class="settings-group">
+        <div class="settings-list">
+          <div class="settings-item settings-item-danger" onclick="doLogout()">
+            <span class="settings-item-main"><span class="settings-item-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-3px"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></span><span class="settings-item-text">Đăng xuất tài khoản</span></span>
+            <span class="settings-arrow">›</span>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -3927,6 +4063,57 @@
       </div>
     </div>
 
+  <!-- Modal chi tiết độ ổn định của app -->
+  <div class="settings-modal-overlay hidden" id="stabilityModalOverlay" role="dialog" aria-modal="true" aria-labelledby="stabilityModalTitle" onclick="if (event.target === this) closeStabilityModal()">
+    <div class="settings-modal-card" onclick="event.stopPropagation()">
+      <div class="settings-modal-head">
+        <div class="settings-modal-title" id="stabilityModalTitle">Độ ổn định của app</div>
+        <button type="button" class="settings-modal-close" onclick="closeStabilityModal()" aria-label="Đóng">✕</button>
+      </div>
+      <div class="settings-modal-body">
+        <div class="stability-hero">
+          <div class="stability-hero-ring">
+            <svg viewBox="0 0 84 84" aria-hidden="true">
+              <circle class="stability-hero-track" cx="42" cy="42" r="35"></circle>
+              <circle class="stability-hero-arc" id="stabilityHeroArc" cx="42" cy="42" r="35" stroke-dasharray="219.91" stroke-dashoffset="219.91"></circle>
+            </svg>
+            <div class="stability-hero-pct" id="stabilityHeroPct">--</div>
+          </div>
+          <div class="stability-hero-info">
+            <div class="stability-hero-status" id="stabilityHeroStatus">Đang đo độ ổn định...</div>
+            <div class="stability-hero-sub" id="stabilityHeroSub">Tổng hợp từ tốc độ định vị GPS, tốc độ đọc/ghi dữ liệu và phản hồi mạng.</div>
+          </div>
+        </div>
+
+        <div class="stability-metric">
+          <div class="stability-metric-top">
+            <span class="stability-metric-name">Tốc độ lấy định vị (GPS)</span>
+            <span class="stability-metric-val" id="stabilityValGps">Chưa đo</span>
+          </div>
+          <div class="stability-bar"><div class="stability-bar-fill" id="stabilityBarGps"></div></div>
+        </div>
+
+        <div class="stability-metric">
+          <div class="stability-metric-top">
+            <span class="stability-metric-name">Tốc độ đọc / ghi dữ liệu</span>
+            <span class="stability-metric-val" id="stabilityValData">Chưa đo</span>
+          </div>
+          <div class="stability-bar"><div class="stability-bar-fill" id="stabilityBarData"></div></div>
+        </div>
+
+        <div class="stability-metric">
+          <div class="stability-metric-top">
+            <span class="stability-metric-name">Tốc độ phản hồi mạng</span>
+            <span class="stability-metric-val" id="stabilityValNet">Chưa đo</span>
+          </div>
+          <div class="stability-bar"><div class="stability-bar-fill" id="stabilityBarNet"></div></div>
+        </div>
+
+        <button type="button" id="stabilityRecheckBtn" onclick="measureAppStability(true)" style="margin-top:8px;">Đo lại ngay</button>
+      </div>
+    </div>
+  </div>
+
   <div id="bottomNav" class="hidden">
     <button type="button" id="quickCalcBtn" class="quick-calc-btn" onclick="openQuickCalc()" title="Tính nhanh giá cước" aria-label="Tính nhanh giá cước"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2.5" width="14" height="19" rx="2"/><line x1="8" y1="6.5" x2="16" y2="6.5"/><line x1="8" y1="11" x2="8" y2="11.01"/><line x1="12" y1="11" x2="12" y2="11.01"/><line x1="16" y1="11" x2="16" y2="11.01"/><line x1="8" y1="15" x2="8" y2="15.01"/><line x1="12" y1="15" x2="12" y2="15.01"/><line x1="16" y1="15" x2="16" y2="15.01"/><line x1="8" y1="18.5" x2="16" y2="18.5"/></svg></button>
     <button type="button" id="reloadAppBtn" class="reload-app-btn" onclick="reloadApp()" title="Tải lại app" aria-label="Tải lại app"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;vertical-align:-4px"><path d="M3.5 12a8.5 8.5 0 0 1 14.6-5.9L20 8"/><polyline points="20 3 20 8 15 8"/><path d="M20.5 12a8.5 8.5 0 0 1-14.6 5.9L4 16"/><polyline points="4 21 4 16 9 16"/></svg></button>
@@ -3988,7 +4175,7 @@
     const ONBOARD_KEY = 'taxiapp_onboarded';
     // Phiên bản app hiển thị ở tab Cài đặt. Mỗi lần phát hành bản mới, tăng số này
     // ĐỒNG THỜI với VERSION trong sw.js để người dùng nhận được bản cập nhật.
-    const APP_VERSION = 'v25';
+    const APP_VERSION = 'v26';
     const fieldCoords = { origin: null, destination: null };
     // Tải trước để bấm "Tính tiền" nhanh hơn:
     // - prefetchedGeo: toạ độ đã tìm sẵn trong lúc người dùng đang gõ địa chỉ
@@ -4298,6 +4485,7 @@
       maybeShowOnboarding();
       loadWeatherIcon();
       primeMyLocationForSuggest_();
+      measureAppStability(false);
     }
 
     // ---------- VỊ TRÍ HIỆN TẠI CỦA SHIPPER (dùng để giới hạn gợi ý địa chỉ gần khu vực đang đứng) ----------
@@ -4305,8 +4493,10 @@
     // im lặng nếu bị từ chối - app vẫn hoạt động bình thường, chỉ là gợi ý sẽ không giới hạn khu vực.
     function primeMyLocationForSuggest_() {
       if (myLocationForSuggest || !navigator.geolocation) return;
+      const gpsT0 = Date.now();
       navigator.geolocation.getCurrentPosition(function(pos) {
         myLocationForSuggest = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        if (typeof window.__hdReportMetric === 'function') window.__hdReportMetric('gps', Date.now() - gpsT0, true);
       }, function() {
         // bỏ qua lỗi/từ chối quyền
       }, { enableHighAccuracy: false, timeout: 8000, maximumAge: 10 * 60 * 1000 });
@@ -6529,6 +6719,7 @@
       document.getElementById('mapPlaceholder').classList.remove('hidden');
       document.getElementById('map').classList.add('hidden');
       closeSettingsModal();
+      closeStabilityModal();
       document.getElementById('adminShell').classList.add('hidden');
         document.getElementById('adminBottomNav').classList.add('hidden');
       stopRegionalWeatherAutoRefresh();
@@ -6632,6 +6823,7 @@
       let firstPos = null;
       let failed = 0;
       let errSent = false;
+      const gpsT0 = Date.now();
 
       function distM_(a, b) {
         const R = 6371000, rad = Math.PI / 180;
@@ -6646,6 +6838,7 @@
       function handlePos(pos, isHigh) {
         if (!firstPos) {
           firstPos = pos;
+          if (typeof window.__hdReportMetric === 'function') window.__hdReportMetric('gps', Date.now() - gpsT0, true);
           onFirst(pos);
           return;
         }
@@ -6666,6 +6859,7 @@
         // Bị từ chối quyền (code 1) -> báo lỗi ngay, không cần chờ nhánh còn lại
         if ((err && err.code === 1) || failed >= 2) {
           errSent = true;
+          if (typeof window.__hdReportMetric === 'function') window.__hdReportMetric('gps', Date.now() - gpsT0, false);
           onError(err);
         }
       }
@@ -8126,6 +8320,7 @@
       document.getElementById('darkModeStatus').textContent = isDark ? 'Tối' : 'Sáng';
       const chartPanel = document.getElementById('moneyChartPanel');
       if (chartPanel && !chartPanel.classList.contains('hidden')) moneyRenderChart();
+      renderStabilityUI_();
     }
 
     // ================= CÀI ĐẶT: PHIÊN BẢN ỨNG DỤNG =================
@@ -8266,8 +8461,230 @@
       if (e.key === 'Escape') {
         const overlay = document.getElementById('settingsModalOverlay');
         if (overlay && !overlay.classList.contains('hidden')) closeSettingsModal();
+        const stab = document.getElementById('stabilityModalOverlay');
+        if (stab && !stab.classList.contains('hidden')) closeStabilityModal();
       }
     });
+
+    // ================= ĐỘ ỔN ĐỊNH CỦA APP (GPS · DỮ LIỆU · MẠNG) =================
+    const HD_HEALTH_ = { gps: [], data: [], net: [], measuring: false };
+    const HD_RING_CIRC_ = 2 * Math.PI * 15.5;   // 97.39
+    const HD_HERO_CIRC_ = 2 * Math.PI * 35;     // 219.91
+
+    function scoreLatency_(ms, goodMs, okMs, slowMs) {
+      if (ms <= goodMs) return 100;
+      if (ms <= okMs) return Math.round(100 - ((ms - goodMs) / (okMs - goodMs)) * 25);
+      if (ms <= slowMs) return Math.round(75 - ((ms - okMs) / (slowMs - okMs)) * 45);
+      return Math.max(12, Math.round(30 - ((ms - slowMs) / slowMs) * 18));
+    }
+
+    function calcMetricStat_(type) {
+      const arr = HD_HEALTH_[type];
+      if (!arr || !arr.length) return null;
+      const cfg = type === 'gps'
+        ? [600, 2200, 6000]
+        : (type === 'data' ? [900, 2600, 6500] : [400, 1500, 4500]);
+      let scoreSum = 0, msSum = 0, okCount = 0;
+      arr.forEach(function(s) {
+        if (s.ok) {
+          okCount++;
+          msSum += s.ms;
+          scoreSum += scoreLatency_(s.ms, cfg[0], cfg[1], cfg[2]);
+        } else {
+          scoreSum += 18;
+        }
+      });
+      return {
+        score: Math.round(scoreSum / arr.length),
+        avgMs: okCount ? Math.round(msSum / okCount) : null,
+        okRate: Math.round((okCount / arr.length) * 100)
+      };
+    }
+
+    function stabilityColor_(pct) {
+      if (pct >= 80) return { stroke: '#16A34A', textLight: '#166534', textDark: '#86efac', label: 'Ổn định cao' };
+      if (pct >= 55) return { stroke: '#D97706', textLight: '#92400e', textDark: '#fcd34d', label: 'Ổn định trung bình' };
+      return { stroke: '#DC2626', textLight: '#991b1b', textDark: '#fca5a5', label: 'Chậm / Cần kiểm tra' };
+    }
+
+    function fmtMs_(ms) {
+      if (ms == null) return 'Lỗi';
+      return ms >= 1000 ? (ms / 1000).toFixed(1) + 's' : ms + ' ms';
+    }
+
+    function renderStabilityUI_() {
+      const gps = calcMetricStat_('gps');
+      const data = calcMetricStat_('data');
+      const net = calcMetricStat_('net');
+
+      let weighted = 0, weightSum = 0;
+      if (gps) { weighted += gps.score * 0.30; weightSum += 0.30; }
+      if (data) { weighted += data.score * 0.35; weightSum += 0.35; }
+      if (net) { weighted += net.score * 0.35; weightSum += 0.35; }
+
+      let total = weightSum > 0 ? Math.round(weighted / weightSum) : null;
+      if (navigator.onLine === false) total = Math.min(total === null ? 15 : total, 15);
+
+      const isDark = document.body.classList.contains('dark');
+      const col = total === null
+        ? { stroke: '#94a3b8', textLight: '#64748b', textDark: '#94a3b8', label: 'Đang đo độ ổn định...' }
+        : stabilityColor_(total);
+
+      const pctText = total === null ? '--' : (total + '%');
+      const offsetSmall = total === null ? HD_RING_CIRC_ : HD_RING_CIRC_ * (1 - total / 100);
+      document.querySelectorAll('[data-stability-arc]').forEach(function(el) {
+        el.style.strokeDashoffset = offsetSmall.toFixed(2);
+        el.style.stroke = col.stroke;
+      });
+      document.querySelectorAll('[data-stability-pct]').forEach(function(el) {
+        el.textContent = pctText;
+        el.style.color = isDark ? col.textDark : col.textLight;
+      });
+
+      const heroArc = document.getElementById('stabilityHeroArc');
+      const heroPct = document.getElementById('stabilityHeroPct');
+      const heroStatus = document.getElementById('stabilityHeroStatus');
+      const heroSub = document.getElementById('stabilityHeroSub');
+      if (heroArc && heroPct) {
+        const offsetHero = total === null ? HD_HERO_CIRC_ : HD_HERO_CIRC_ * (1 - total / 100);
+        heroArc.style.strokeDashoffset = offsetHero.toFixed(2);
+        heroArc.style.stroke = col.stroke;
+        heroPct.textContent = pctText;
+        heroPct.style.color = isDark ? col.textDark : col.textLight;
+      }
+      if (heroStatus) {
+        heroStatus.textContent = navigator.onLine === false ? 'Mất kết nối mạng' : col.label;
+      }
+      if (heroSub) {
+        heroSub.textContent = navigator.onLine === false
+          ? 'Thiết bị đang ngoại tuyến. Kiểm tra lại Wi-Fi / 4G.'
+          : 'Tổng hợp từ tốc độ định vị GPS, tốc độ đọc/ghi dữ liệu và phản hồi mạng.';
+      }
+
+      function paintRow(valId, barId, stat) {
+        const vEl = document.getElementById(valId);
+        const bEl = document.getElementById(barId);
+        if (!vEl || !bEl) return;
+        if (!stat) {
+          vEl.textContent = 'Chưa đo';
+          bEl.style.width = '0%';
+          return;
+        }
+        const c = stabilityColor_(stat.score);
+        vEl.textContent = fmtMs_(stat.avgMs) + ' · ' + stat.score + '%';
+        bEl.style.width = stat.score + '%';
+        bEl.style.background = c.stroke;
+      }
+      paintRow('stabilityValGps', 'stabilityBarGps', gps);
+      paintRow('stabilityValData', 'stabilityBarData', data);
+      paintRow('stabilityValNet', 'stabilityBarNet', net);
+    }
+
+    window.__hdReportMetric = function(type, ms, ok) {
+      if (!HD_HEALTH_[type]) return;
+      HD_HEALTH_[type].push({ ms: Math.max(1, Math.round(ms || 0)), ok: !!ok, at: Date.now() });
+      if (HD_HEALTH_[type].length > 5) HD_HEALTH_[type].shift();
+      renderStabilityUI_();
+    };
+
+    function measureAppStability(interactive) {
+      if (HD_HEALTH_.measuring) return;
+      HD_HEALTH_.measuring = true;
+      const btn = document.getElementById('stabilityRecheckBtn');
+      if (btn && interactive) { btn.disabled = true; btn.textContent = 'Đang đo...'; }
+
+      const tasks = [];
+
+      // 1) Đo tốc độ phản hồi mạng (ping nhẹ tới Apps Script)
+      tasks.push(new Promise(function(resolve) {
+        google.script.run
+          .withSuccessHandler(function() { resolve(); })
+          .withFailureHandler(function() { resolve(); })
+          .ping();
+      }));
+
+      // 2) Đo tốc độ đọc/ghi dữ liệu (nếu chưa có mẫu thực hoặc bấm Đo lại)
+      if (interactive || !HD_HEALTH_.data.length) {
+        tasks.push(new Promise(function(resolve) {
+          try {
+            const t0 = performance.now();
+            const probeKey = '__hd_rw_probe__';
+            for (let i = 0; i < 20; i++) {
+              localStorage.setItem(probeKey, 'v' + i + '_' + Date.now());
+              localStorage.getItem(probeKey);
+            }
+            localStorage.removeItem(probeKey);
+            if (!HD_HEALTH_.data.length) {
+              const localMs = Math.max(150, Math.round((performance.now() - t0) * 60));
+              window.__hdReportMetric('data', localMs, true);
+            }
+          } catch (e) {}
+          if (interactive && currentUser) {
+            google.script.run
+              .withSuccessHandler(function() { resolve(); })
+              .withFailureHandler(function() { resolve(); })
+              .getRevenueGoal(currentUser.username);
+          } else {
+            resolve();
+          }
+        }));
+      }
+
+      // 3) Đo tốc độ lấy định vị GPS khi bấm Đo lại (hoặc chưa có mẫu)
+      if (navigator.geolocation && (interactive || !HD_HEALTH_.gps.length)) {
+        tasks.push(new Promise(function(resolve) {
+          const t0 = Date.now();
+          navigator.geolocation.getCurrentPosition(
+            function(pos) {
+              myLocationForSuggest = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+              window.__hdReportMetric('gps', Date.now() - t0, true);
+              resolve();
+            },
+            function() {
+              if (interactive) window.__hdReportMetric('gps', Date.now() - t0, false);
+              resolve();
+            },
+            { enableHighAccuracy: false, timeout: 4500, maximumAge: interactive ? 5000 : 30000 }
+          );
+        }));
+      }
+
+      Promise.all(tasks).finally(function() {
+        HD_HEALTH_.measuring = false;
+        if (btn) { btn.disabled = false; btn.textContent = 'Đo lại ngay'; }
+        renderStabilityUI_();
+      });
+    }
+
+    function openStabilityModal() {
+      const overlay = document.getElementById('stabilityModalOverlay');
+      if (!overlay) return;
+      renderStabilityUI_();
+      overlay.classList.remove('hidden');
+      if (!document.body.classList.contains('settings-modal-open')) {
+        settingsModalScrollY_ = window.scrollY || document.documentElement.scrollTop || 0;
+        document.body.style.top = (-settingsModalScrollY_) + 'px';
+        document.body.classList.add('settings-modal-open');
+      }
+      if (!HD_HEALTH_.net.length || !HD_HEALTH_.gps.length) {
+        measureAppStability(false);
+      }
+    }
+
+    function closeStabilityModal() {
+      const overlay = document.getElementById('stabilityModalOverlay');
+      if (overlay) overlay.classList.add('hidden');
+      const settingsOverlay = document.getElementById('settingsModalOverlay');
+      const settingsOpen = settingsOverlay && !settingsOverlay.classList.contains('hidden');
+      if (!settingsOpen && document.body.classList.contains('settings-modal-open')) {
+        document.body.classList.remove('settings-modal-open');
+        document.body.style.top = '';
+        window.scrollTo(0, settingsModalScrollY_);
+      }
+    }
+
+    window.addEventListener('online', renderStabilityUI_);
+    window.addEventListener('offline', renderStabilityUI_);
 
     // ================= CÀI ĐẶT: LỊCH SỬ ĐƠN HÀNG =================
     function toggleHistoryPanel() {
