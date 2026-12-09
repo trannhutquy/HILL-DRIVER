@@ -876,6 +876,142 @@
     body.dark .live-stat-val { color: #f8fafc; }
     body.dark .live-hud-status { color: #cbd5e1; }
     body.dark .live-hud-cancel { background: #2a1620 !important; color: #f87171 !important; border-color: #5c2233 !important; }
+
+    /* ===== VOUCHER GIẢM GIÁ CƯỚC & CHẾ ĐỘ TÍNH TIỀN CHO ADMIN ===== */
+    .admin-calc-launch-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: linear-gradient(135deg, #EEF2FF, #E0E7FF);
+      border: 1px solid #C7D2FE;
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin: 8px 0 16px;
+      flex-wrap: wrap;
+    }
+    .admin-calc-launch-bar span { font-size: 13px; color: #312E81; font-weight: 600; }
+    .admin-calc-launch-btn {
+      width: auto !important;
+      margin: 0 !important;
+      padding: 9px 15px !important;
+      font-size: 13.5px !important;
+      font-weight: 700 !important;
+      border-radius: 11px !important;
+      background: linear-gradient(135deg, #4F46E5, #4338CA) !important;
+      color: #fff !important;
+    }
+    .admin-return-bar {
+      max-width: 460px;
+      margin: 10px auto -6px;
+      padding: 0 12px;
+    }
+    .admin-return-btn {
+      width: 100% !important;
+      margin: 0 !important;
+      padding: 10px 14px !important;
+      font-size: 13.5px !important;
+      font-weight: 700 !important;
+      border-radius: 14px !important;
+      background: linear-gradient(135deg, #312E81, #4338CA) !important;
+      color: #fff !important;
+    }
+    body.dark .admin-calc-launch-bar { background: #1e1b3a; border-color: #37306b; }
+    body.dark .admin-calc-launch-bar span { color: #c7d2fe; }
+
+    .voucher-box { margin: 10px 0 8px; }
+    .voucher-apply-btn {
+      width: 100% !important;
+      margin: 0 !important;
+      padding: 10px 14px !important;
+      font-size: 13.5px !important;
+      font-weight: 700 !important;
+      border-radius: 12px !important;
+      background: #ecfdf5 !important;
+      color: #15803d !important;
+      border: 1.5px dashed #86efac !important;
+      box-shadow: none !important;
+    }
+    .voucher-apply-btn:hover:not(:disabled) { background: #dcfce7 !important; }
+    .voucher-apply-btn:disabled {
+      background: #f1f5f9 !important;
+      color: #94a3b8 !important;
+      border-color: #cbd5e1 !important;
+      cursor: not-allowed;
+      opacity: 0.9;
+    }
+    .voucher-applied-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #dcfce7;
+      border: 1.5px solid #4ade80;
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #166534;
+    }
+    .voucher-chip-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .voucher-chip-btn {
+      width: auto !important;
+      margin: 0 !important;
+      padding: 5px 10px !important;
+      font-size: 12px !important;
+      border-radius: 8px !important;
+      background: #fff !important;
+      color: #166534 !important;
+      border: 1px solid #86efac !important;
+      box-shadow: none !important;
+    }
+    .voucher-chip-btn.remove { color: #dc2626 !important; border-color: #fecaca !important; }
+    .split-summary-row.voucher-row { color: #15803d; font-weight: 700; }
+    body.dark .voucher-apply-btn { background: #102a1e !important; color: #86efac !important; border-color: #1f6b43 !important; }
+    body.dark .voucher-apply-btn:disabled { background: #1e2235 !important; color: #64748b !important; border-color: #333a56 !important; }
+    body.dark .voucher-applied-chip { background: #113022; border-color: #22c55e; color: #bbf7d0; }
+    body.dark .voucher-chip-btn { background: #1a2639 !important; color: #86efac !important; border-color: #275c3e !important; }
+    body.dark .voucher-chip-btn.remove { color: #f87171 !important; border-color: #5c2434 !important; }
+    body.dark .split-summary-row.voucher-row { color: #4ade80; }
+
+    .voucher-pick-item {
+      border: 1.5px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 11px 13px;
+      margin-bottom: 9px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .voucher-pick-item:hover:not(.disabled) { border-color: #16a34a; background: #f0fdf4; }
+    .voucher-pick-item.disabled { opacity: 0.55; cursor: not-allowed; background: #f8fafc; }
+    .voucher-pick-code { font-size: 14px; font-weight: 800; color: #15803d; letter-spacing: 0.4px; }
+    .voucher-pick-desc { font-size: 12px; color: #475569; margin-top: 2px; line-height: 1.4; }
+    .voucher-pick-save { font-size: 13.5px; font-weight: 800; color: #16a34a; white-space: nowrap; }
+    body.dark .voucher-pick-item { border-color: #2e294e; background: #1c1833; }
+    body.dark .voucher-pick-item:hover:not(.disabled) { border-color: #22c55e; background: #132c20; }
+    body.dark .voucher-pick-item.disabled { background: #161426; }
+    body.dark .voucher-pick-code { color: #4ade80; }
+    body.dark .voucher-pick-desc { color: #94a3b8; }
+
+    .admin-voucher-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      background: #fff;
+    }
+    .admin-voucher-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .admin-voucher-code { font-weight: 800; font-size: 14.5px; color: #4338CA; }
+    .admin-voucher-meta { font-size: 12.5px; color: #64748b; margin-top: 4px; line-height: 1.45; }
+    .admin-voucher-actions { display: flex; gap: 6px; margin-top: 9px; flex-wrap: wrap; }
+    .admin-voucher-actions button { width: auto !important; margin: 0 !important; padding: 6px 12px !important; font-size: 12.5px !important; border-radius: 9px !important; }
+    body.dark .admin-voucher-card { background: #1d1836; border-color: #332c50; }
+    body.dark .admin-voucher-code { color: #a5b4fc; }
+    body.dark .admin-voucher-meta { color: #94a3b8; }
     .result {
       margin-top: 20px;
       padding: 18px;
@@ -1669,6 +1805,19 @@
       z-index: 1000;
       transition: background 0.25s ease, border-color 0.25s ease;
       animation: fadeSlideUp 0.4s ease;
+    }
+    #adminBottomNav {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    #adminBottomNav::-webkit-scrollbar { display: none; }
+    #adminBottomNav .nav-btn {
+      flex: 1 0 auto;
+      min-width: 68px;
+      padding: 12px 7px 10px;
+      font-size: 12px;
+      white-space: nowrap;
     }
     .nav-btn {
       flex: 1;
@@ -3246,12 +3395,16 @@
         <button type="button" class="admin-nav-btn" data-tab="adminTabZones" onclick="switchAdminTab('adminTabZones')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>Vùng phụ thu</span>
         </button>
+        <button type="button" class="admin-nav-btn" data-tab="adminTabVouchers" onclick="switchAdminTab('adminTabVouchers')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-6"/><path d="M4 12V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v6"/><circle cx="12" cy="12" r="2.5"/></svg><span>Voucher</span>
+        </button>
         <button type="button" class="admin-nav-btn" data-tab="adminTabHistory" onclick="switchAdminTab('adminTabHistory')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg><span>Lịch sử shipper</span>
         </button>
       </nav>
       <div class="admin-sidebar-foot">
         <div class="admin-sidebar-user">Đăng nhập: <b id="adminSidebarUserName"></b></div>
+        <button type="button" onclick="openAdminCalculatorMode()" style="margin-bottom:8px;padding:8px 12px;font-size:13px;">Mở Tính tiền / Xuất Bill</button>
         <button type="button" class="admin-sidebar-logout" onclick="doLogout()">Đăng xuất</button>
       </div>
     </aside>
@@ -3261,6 +3414,10 @@
       <div class="topbar">
         <span class="topbar-brand">Quản trị hệ thống — <b id="adminUserName"></b></span>
         <button type="button" onclick="doLogout()" style="width:auto;padding:6px 14px;">Đăng xuất</button>
+      </div>
+      <div class="admin-calc-launch-bar">
+        <span>Báo giá khách, áp mã Voucher ADMIN &amp; xuất Bill có QR:</span>
+        <button type="button" class="admin-calc-launch-btn" onclick="openAdminCalculatorMode()">Mở Tính tiền / Xuất Bill</button>
       </div>
       <p class="admin-intro">
         Khi bạn <b>Khoá áp dụng</b> một mục dưới đây với khoảng ngày cụ thể, giá trị đó sẽ được
@@ -3298,6 +3455,11 @@
           <span class="kpi-ico">🗺</span>
           <span class="kpi-body"><span class="kpi-label">Thời tiết khu vực</span><span class="kpi-value" id="adminKpiWeather">Đang tải…</span></span>
           <span class="kpi-dot" id="adminKpiDotWeather"></span>
+        </button>
+        <button type="button" class="admin-kpi" onclick="switchAdminTab('adminTabVouchers')" title="Quản lý Voucher giảm giá">
+          <span class="kpi-ico">🏷</span>
+          <span class="kpi-body"><span class="kpi-label">Voucher giảm giá</span><span class="kpi-value" id="adminKpiVouchers">Quản lý mã</span></span>
+          <span class="kpi-dot on" id="adminKpiDotVouchers"></span>
         </button>
       </div>
 
@@ -3494,6 +3656,94 @@
     </div>
     </div>
 
+    <!-- Quản lý Voucher giảm giá cước -->
+    <div class="tab-content" id="adminTabVouchers">
+      <!-- Thẻ công tắc riêng cho mã tài xế KHACHQUEN5K -->
+      <div class="settings-panel" style="margin-bottom:14px;">
+        <h3>Mã duy nhất dành cho Tài xế: KHACHQUEN5K</h3>
+        <div class="hint" style="margin-top:0;">
+          Tài xế chỉ được phép bấm áp duy nhất mã <b>KHACHQUEN5K</b> (giảm <b>5.000đ</b> vào tiền ship, áp dụng cho chuyến có cước ship từ <b>10.000đ</b>, không giới hạn số lượt). Bạn có thể tạm khoá hoặc mở lại mã này bất cứ lúc nào:
+        </div>
+        <div id="adminKqVoucherBox" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:#fff;border:1px solid #e2e8f0;">
+          <div>
+            <div style="font-weight:800;font-size:14.5px;color:#15803d;" id="adminKqStatusText">Đang tải trạng thái...</div>
+            <div style="font-size:12px;color:#64748b;margin-top:2px;" id="adminKqUsedText"></div>
+          </div>
+          <button type="button" id="adminKqToggleBtn" onclick="toggleKhachQuenVoucher_()" style="width:auto;margin:0;padding:8px 16px;font-size:13px;">Đang tải...</button>
+        </div>
+      </div>
+
+      <!-- Form tạo / cập nhật Voucher của ADMIN -->
+      <div class="settings-panel" style="margin-bottom:14px;">
+        <h3 id="adminVoucherFormHeading">Tạo / Cập nhật Voucher (Chỉ ADMIN được áp mã)</h3>
+        <div class="hint" style="margin-top:0;">
+          Các mã tạo tại đây <b>chỉ tài khoản ADMIN</b> mới nhìn thấy và áp dụng được (bấm nút <b>"Mở Tính tiền / Xuất Bill"</b> ở trên để tính chuyến, áp mã và xuất Bill/QR cho khách). Voucher chỉ trừ vào <b>tiền ship</b>, không trừ tiền mua hộ đồ ăn/hàng hoá.
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;">
+          <div class="field-block" style="margin-bottom:8px;">
+            <label>Mã Voucher *</label>
+            <input type="text" id="avCodeInput" placeholder="VD: GIAM15K, VIP20" style="text-transform:uppercase;">
+          </div>
+          <div class="field-block" style="margin-bottom:8px;">
+            <label>Tên / Mô tả ngắn</label>
+            <input type="text" id="avTitleInput" placeholder="VD: Ưu đãi tổng đài">
+          </div>
+          <div class="field-block" style="margin-bottom:8px;">
+            <label>Hình thức giảm</label>
+            <select id="avTypeSelect" onchange="onAdminVoucherTypeChange_()">
+              <option value="fixed">Giảm số tiền cố định (đ)</option>
+              <option value="percent">Giảm theo % tiền ship</option>
+            </select>
+          </div>
+          <div class="field-block" style="margin-bottom:8px;">
+            <label id="avValueLabel">Số tiền giảm (đ) *</label>
+            <input type="number" id="avValueInput" placeholder="VD: 15000" min="1">
+          </div>
+          <div class="field-block hidden" id="avMaxDiscWrap" style="margin-bottom:8px;">
+            <label>Giảm tối đa (đ, 0 = không trần)</label>
+            <input type="number" id="avMaxDiscInput" placeholder="VD: 25000" min="0">
+          </div>
+          <div class="field-block" style="margin-bottom:8px;">
+            <label>Cước ship tối thiểu (đ)</label>
+            <input type="number" id="avMinShipInput" placeholder="VD: 20000 (0 = mọi đơn)" min="0">
+          </div>
+          <div class="field-block" style="margin-bottom:8px;">
+            <label>Số km tối thiểu</label>
+            <input type="number" id="avMinKmInput" placeholder="VD: 5 (0 = mọi km)" min="0" step="0.5">
+          </div>
+          <div class="field-block" style="margin-bottom:8px;">
+            <label>Giới hạn tổng lượt (0 = vô hạn)</label>
+            <input type="number" id="avMaxUsesInput" placeholder="VD: 50" min="0">
+          </div>
+          <div class="field-block" style="margin-bottom:8px;">
+            <label>Từ ngày (bỏ trống = ngay)</label>
+            <input type="date" id="avFromDateInput">
+          </div>
+          <div class="field-block" style="margin-bottom:8px;">
+            <label>Đến ngày (bỏ trống = vô hạn)</label>
+            <input type="date" id="avToDateInput">
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:6px;">
+          <button type="button" id="avSaveBtn" onclick="saveAdminVoucher_()" style="flex:1;margin:0;">Lưu Voucher</button>
+          <button type="button" class="secondary-btn" onclick="resetAdminVoucherForm_()" style="width:auto;margin:0;padding:10px 14px;">Làm mới ô</button>
+        </div>
+        <div class="error" id="adminVoucherError"></div>
+      </div>
+
+      <!-- Danh sách Voucher hiện có -->
+      <div class="settings-panel" style="margin-bottom:14px;">
+        <h3>Danh sách Voucher của ADMIN</h3>
+        <div id="adminVoucherList"><div class="hint">Đang tải danh sách voucher...</div></div>
+      </div>
+
+      <!-- Nhật ký áp mã gần đây -->
+      <div class="settings-panel" style="margin-bottom:14px;">
+        <h3>Nhật ký áp dụng Voucher gần đây (30 đơn mới nhất)</h3>
+        <div id="adminVoucherLogs"><div class="hint">Chưa có lượt sử dụng nào.</div></div>
+      </div>
+    </div>
+
     <!-- Lịch sử đơn hàng của từng shipper -->
     <div class="tab-content" id="adminTabHistory">
     <div class="settings-panel" style="margin-bottom:14px;">
@@ -3519,11 +3769,17 @@
     <button class="nav-btn" id="adminNavBtnRainSurcharge" onclick="switchAdminTab('adminTabRainSurcharge')">Phụ thu mưa</button>
     <button class="nav-btn" id="adminNavBtnRounding" onclick="switchAdminTab('adminTabRounding')">Làm tròn tiền</button>
     <button class="nav-btn" id="adminNavBtnZones" onclick="switchAdminTab('adminTabZones')">Vùng phụ thu</button>
+    <button class="nav-btn" id="adminNavBtnVouchers" onclick="switchAdminTab('adminTabVouchers')">Voucher</button>
     <button class="nav-btn" id="adminNavBtnHistory" onclick="switchAdminTab('adminTabHistory')">Lịch sử shipper</button>
   </div>
 
   <!-- ================= APP SHELL (sau khi đăng nhập) ================= -->
   <div id="appShell" class="hidden" role="main">
+
+    <!-- Thanh quay về trang Quản trị (chỉ hiện khi ADMIN đang mở chế độ Tính tiền / Xuất Bill) -->
+    <div class="admin-return-bar hidden" id="adminReturnBar">
+      <button type="button" class="admin-return-btn" onclick="returnToAdminDashboard()">← Quay về Bảng Quản trị ADMIN</button>
+    </div>
 
     <!-- ---- THANH THƯƠNG HIỆU (hiện xuyên suốt mọi tab) ---- -->
     <div class="app-topbrand">
@@ -3642,8 +3898,10 @@
             <span class="discount-locked-note hidden" id="surchargeLockedNote" title="Phụ thu này do ADMIN khoá áp dụng chung, không thể xoá"> Khoá</span>
           </div>
         </div>
+        <div class="voucher-box" id="rVoucherBox"></div>
         <div class="split-summary" id="rSplitSummary">
           <div class="split-summary-row"><span>Tiền ship</span><span id="rShipTotalVal">0 đ</span></div>
+          <div class="split-summary-row voucher-row hidden" id="rVoucherSummaryRow"><span id="rVoucherSummaryLabel">Voucher giảm giá</span><span id="rVoucherSummaryVal">-0 đ</span></div>
           <div class="split-summary-row food-row hidden" id="rFoodTotalRow2"><span>Tiền đồ ăn / hàng hoá</span><span id="rFoodTotalVal">0 đ</span></div>
         </div>
         <div class="total" id="rTotal"></div>
@@ -4309,6 +4567,24 @@
     </div>
   </div>
 
+  <!-- Modal chọn / nhập mã Voucher (chỉ dành cho ADMIN khi báo giá / xuất bill) -->
+  <div class="settings-modal-overlay hidden" id="voucherPickerOverlay" role="dialog" aria-modal="true" aria-labelledby="voucherPickerTitle" onclick="if (event.target === this) closeVoucherPickerModal()">
+    <div class="settings-modal-card" onclick="event.stopPropagation()">
+      <div class="settings-modal-head">
+        <div class="settings-modal-title" id="voucherPickerTitle">Chọn / Nhập mã Voucher (ADMIN)</div>
+        <button type="button" class="settings-modal-close" onclick="closeVoucherPickerModal()" aria-label="Đóng">✕</button>
+      </div>
+      <div class="settings-modal-body">
+        <div style="display:flex;gap:8px;margin-bottom:10px;">
+          <input type="text" id="voucherCodeQuickInput" placeholder="Nhập mã voucher..." style="flex:1;text-transform:uppercase;" onkeydown="if(event.key==='Enter') applyAdminVoucherByInput_()">
+          <button type="button" onclick="applyAdminVoucherByInput_()" style="width:auto;margin:0;padding:0 16px;">Áp mã</button>
+        </div>
+        <div class="error" id="voucherPickerError" style="min-height:0;margin-bottom:8px;"></div>
+        <div id="voucherPickerList"></div>
+      </div>
+    </div>
+  </div>
+
   <div id="bottomNav" class="hidden">
     <button type="button" id="quickCalcBtn" class="quick-calc-btn" onclick="openQuickCalc()" title="Tính nhanh giá cước" aria-label="Tính nhanh giá cước"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2.5" width="14" height="19" rx="2"/><line x1="8" y1="6.5" x2="16" y2="6.5"/><line x1="8" y1="11" x2="8" y2="11.01"/><line x1="12" y1="11" x2="12" y2="11.01"/><line x1="16" y1="11" x2="16" y2="11.01"/><line x1="8" y1="15" x2="8" y2="15.01"/><line x1="12" y1="15" x2="12" y2="15.01"/><line x1="16" y1="15" x2="16" y2="15.01"/><line x1="8" y1="18.5" x2="16" y2="18.5"/></svg></button>
     <button type="button" id="reloadAppBtn" class="reload-app-btn" onclick="reloadApp()" title="Tải lại app" aria-label="Tải lại app"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;vertical-align:-4px"><path d="M3.5 12a8.5 8.5 0 0 1 14.6-5.9L20 8"/><polyline points="20 3 20 8 15 8"/><path d="M20.5 12a8.5 8.5 0 0 1-14.6 5.9L4 16"/><polyline points="4 21 4 16 9 16"/></svg></button>
@@ -4370,7 +4646,7 @@
     const ONBOARD_KEY = 'taxiapp_onboarded';
     // Phiên bản app hiển thị ở tab Cài đặt. Mỗi lần phát hành bản mới, tăng số này
     // ĐỒNG THỜI với VERSION trong sw.js để người dùng nhận được bản cập nhật.
-    const APP_VERSION = 'v29';
+    const APP_VERSION = 'v30';
     const fieldCoords = { origin: null, destination: null };
     // Tải trước để bấm "Tính tiền" nhanh hơn:
     // - prefetchedGeo: toạ độ đã tìm sẵn trong lúc người dùng đang gõ địa chỉ
@@ -4656,6 +4932,8 @@
       }, 2000);
 
       if (isAdminUser()) {
+        adminCalcInitialized_ = false;
+        document.getElementById('adminReturnBar').classList.add('hidden');
         document.getElementById('appShell').classList.add('hidden');
         document.getElementById('bottomNav').classList.add('hidden');
         document.getElementById('adminShell').classList.remove('hidden');
@@ -4664,9 +4942,11 @@
         const sidebarUser = document.getElementById('adminSidebarUserName');
         if (sidebarUser) sidebarUser.textContent = fullName;
         loadAdminOverview();
+        loadAdminVouchers();
         return;
       }
 
+      document.getElementById('adminReturnBar').classList.add('hidden');
       document.getElementById('userNameDisplay').textContent = fullName;
       document.getElementById('settingsUserName').textContent = fullName;
       document.getElementById('appShell').classList.remove('hidden');
@@ -4678,6 +4958,7 @@
       loadBankInfo();
       loadDrafts();
       loadRoundingConfig();
+      loadCalcVoucherOptions_();
       maybeShowOnboarding();
       loadWeatherIcon();
       primeMyLocationForSuggest_();
@@ -6125,6 +6406,8 @@
       document.getElementById('adminNavBtnRounding').classList.toggle('active', tabId === 'adminTabRounding');
       document.getElementById('adminNavBtnHistory').classList.toggle('active', tabId === 'adminTabHistory');
       document.getElementById('adminNavBtnZones').classList.toggle('active', tabId === 'adminTabZones');
+      const vNav = document.getElementById('adminNavBtnVouchers');
+      if (vNav) vNav.classList.toggle('active', tabId === 'adminTabVouchers');
       if (window.HDRadar) HDRadar.onAdminTab(tabId);
       // Sidebar trên laptop dùng nút riêng -> đồng bộ trạng thái active
       document.querySelectorAll('.admin-nav-btn').forEach(function(btn) {
@@ -6138,6 +6421,9 @@
       }
       if (tabId === 'adminTabHistory') {
         loadAdminDriverList_();
+      }
+      if (tabId === 'adminTabVouchers') {
+        loadAdminVouchers();
       }
     }
 
@@ -6918,8 +7204,11 @@
       closeSettingsModal();
       closeStabilityModal();
       closeLiveResumeModal_();
+      closeVoucherPickerModal();
       clearSavedLiveTrip_();
       stopLiveTripInternal_();
+      appliedVoucher_ = null;
+      document.getElementById('adminReturnBar').classList.add('hidden');
       document.getElementById('adminShell').classList.add('hidden');
         document.getElementById('adminBottomNav').classList.add('hidden');
       stopRegionalWeatherAutoRefresh();
@@ -7919,6 +8208,8 @@
       document.getElementById('rDuration').textContent = res.duration;
       document.getElementById('rPrice').textContent = Number(res.pricePerKm).toLocaleString('vi-VN') + ' đ/km';
       baseTotal = Number(res.total);
+      appliedVoucher_ = null;
+      loadCalcVoucherOptions_();
       resetSurchargeUI();
       resetQrUI();
 
@@ -7995,17 +8286,46 @@
       return Math.round(amount / unit) * unit;
     }
 
-    // ---------- TỔNG TIỀN (gốc + phụ thu) ----------
+    // ---------- TỔNG TIỀN (gốc + phụ thu - voucher + đồ ăn) ----------
     function recalcTotal() {
       const foodTotal = collectFoodItems_().total;
-      const shipTotal = baseTotal + surchargeAmount;
-      const subtotal = shipTotal + foodTotal;
+      const rawShipTotal = baseTotal + surchargeAmount;
+      const distKm = lastTrip ? (Number(lastTrip.distanceKm) || 0) : 0;
+
+      let voucherDiscount = 0;
+      if (appliedVoucher_) {
+        const check = evaluateVoucherClient_(appliedVoucher_, rawShipTotal, distKm);
+        if (check.ok) {
+          voucherDiscount = check.discount;
+        } else {
+          appliedVoucher_ = null;
+        }
+      }
+
+      const shipAfterVoucher = Math.max(0, rawShipTotal - voucherDiscount);
+      const subtotal = shipAfterVoucher + foodTotal;
       const total = applyRounding_(subtotal);
-      if (lastTrip) lastTrip.total = total;
+      if (lastTrip) {
+        lastTrip.total = total;
+        lastTrip.rawShipTotal = rawShipTotal;
+        lastTrip.voucher = (appliedVoucher_ && voucherDiscount > 0)
+          ? { code: appliedVoucher_.code, title: appliedVoucher_.title, discount: voucherDiscount }
+          : null;
+      }
       document.getElementById('rTotal').textContent = Number(total).toLocaleString('vi-VN') + ' đ';
 
-      // Tách riêng tiền ship và tiền đồ ăn/hàng hoá để hiển thị rõ trước khi ra tổng cộng
-      document.getElementById('rShipTotalVal').textContent = Number(shipTotal).toLocaleString('vi-VN') + ' đ';
+      // Tách riêng tiền ship, voucher giảm giá và tiền đồ ăn/hàng hoá để hiển thị rõ trước khi ra tổng cộng
+      document.getElementById('rShipTotalVal').textContent = Number(rawShipTotal).toLocaleString('vi-VN') + ' đ';
+      const vRow = document.getElementById('rVoucherSummaryRow');
+      if (vRow) {
+        if (appliedVoucher_ && voucherDiscount > 0) {
+          document.getElementById('rVoucherSummaryLabel').textContent = 'Voucher (' + appliedVoucher_.code + ')';
+          document.getElementById('rVoucherSummaryVal').textContent = '-' + Number(voucherDiscount).toLocaleString('vi-VN') + ' đ';
+          vRow.classList.remove('hidden');
+        } else {
+          vRow.classList.add('hidden');
+        }
+      }
       const foodRow2 = document.getElementById('rFoodTotalRow2');
       if (foodTotal > 0) {
         document.getElementById('rFoodTotalVal').textContent = Number(foodTotal).toLocaleString('vi-VN') + ' đ';
@@ -8014,6 +8334,7 @@
         foodRow2.classList.add('hidden');
       }
 
+      renderResultVoucherBox_();
       refreshQrImageIfVisible();
     }
 
@@ -8081,38 +8402,84 @@
       const msg = document.getElementById('confirmMsg');
       const cancelBtn = document.getElementById('cancelOrderBtn');
 
-      // Tính PHÍ SHIP thực (tổng chuyến trừ tiền đồ ăn/hàng hoá mua hộ) NGAY tại đây,
+      // Tính PHÍ SHIP thực sau khi đã trừ Voucher (tổng chuyến trừ tiền đồ ăn/hàng hoá mua hộ) NGAY tại đây,
       // trước khi resetAfterConfirmedOrder() xoá sạch danh sách đồ ăn khỏi DOM.
+      // Hạch toán đúng nguyên tắc: ghi nhận số tiền thực thu sau giảm.
       const foodTotalForShip = collectFoodItems_().total;
       const shipFeeForMoneyBook = Math.max(0, Number(lastTrip.total) - foodTotalForShip);
+      const usedVoucherSnap = lastTrip.voucher ? {
+        code: lastTrip.voucher.code,
+        discount: lastTrip.voucher.discount,
+        rawShip: lastTrip.rawShipTotal || (baseTotal + surchargeAmount),
+        origin: lastTrip.originAddress,
+        dest: lastTrip.destAddress,
+        distKm: Number(lastTrip.distanceKm) || 0
+      } : null;
 
       slideConfirm.disable(true);
       slideConfirm.setLoading(true, 'Đang lưu...');
       cancelBtn.disabled = true;
 
-      google.script.run
-        .withSuccessHandler(function() {
-          resetAfterConfirmedOrder();
-          switchTab('settingsTab');
-          openSettingsModal('historyPanel', loadHistory);
-          sendShipFeeToMoneyBook_(shipFeeForMoneyBook, shipReqId);
-        })
-        .withFailureHandler(function(err) {
-          if (lastTrip) lastTrip.confirming = false;
-          slideConfirm.setLoading(false);
-          slideConfirm.setLabel('Kéo để chốt đơn');
-          slideConfirm.disable(false);
-          slideConfirm.reset();
-          msg.textContent = '';
-          cancelBtn.disabled = false;
-          alert('Lỗi khi lưu lịch sử: ' + err.message);
-        })
-        .saveHistory(currentUser.username, lastTrip.originAddress, lastTrip.destAddress, lastTrip.distanceKm, lastTrip.total);
+      function proceedSaveOrder_() {
+        google.script.run
+          .withSuccessHandler(function() {
+            resetAfterConfirmedOrder();
+            switchTab('settingsTab');
+            openSettingsModal('historyPanel', loadHistory);
+            if (!isAdminUser()) {
+              sendShipFeeToMoneyBook_(shipFeeForMoneyBook, shipReqId);
+            }
+            loadCalcVoucherOptions_();
+          })
+          .withFailureHandler(function(err) {
+            if (lastTrip) lastTrip.confirming = false;
+            slideConfirm.setLoading(false);
+            slideConfirm.setLabel('Kéo để chốt đơn');
+            slideConfirm.disable(false);
+            slideConfirm.reset();
+            msg.textContent = '';
+            cancelBtn.disabled = false;
+            alert('Lỗi khi lưu lịch sử: ' + err.message);
+          })
+          .saveHistory(currentUser.username, lastTrip.originAddress, lastTrip.destAddress, lastTrip.distanceKm, lastTrip.total);
+      }
+
+      if (usedVoucherSnap) {
+        google.script.run
+          .withSuccessHandler(function(vRes) {
+            if (vRes && vRes.success === false) {
+              if (lastTrip) lastTrip.confirming = false;
+              slideConfirm.setLoading(false);
+              slideConfirm.setLabel('Kéo để chốt đơn');
+              slideConfirm.disable(false);
+              slideConfirm.reset();
+              cancelBtn.disabled = false;
+              appliedVoucher_ = null;
+              recalcTotal();
+              loadCalcVoucherOptions_();
+              alert(vRes.message || 'Mã voucher không còn hiệu lực, tổng tiền đã được tính lại.');
+              return;
+            }
+            proceedSaveOrder_();
+          })
+          .withFailureHandler(function() {
+            // Nếu Code.gs chưa triển khai bản mới thì vẫn cho lưu đơn bình thường với KHACHQUEN5K
+            proceedSaveOrder_();
+          })
+          .redeemVoucherOnConfirm(
+            currentUser.username, usedVoucherSnap.code,
+            usedVoucherSnap.origin, usedVoucherSnap.dest,
+            usedVoucherSnap.distKm, usedVoucherSnap.rawShip, usedVoucherSnap.discount
+          );
+      } else {
+        proceedSaveOrder_();
+      }
     }
 
     // Đưa màn hình chính về trạng thái ban đầu sau khi 1 chuyến đã được chốt đơn thành công
     function resetAfterConfirmedOrder() {
       lastTrip = null;
+      appliedVoucher_ = null;
       resetSurchargeUI();
       resetQrUI();
       resetFoodItems_();
@@ -8150,6 +8517,7 @@
       if (!ok) return;
 
       lastTrip = null;
+      appliedVoucher_ = null;
       resetSurchargeUI();
       resetQrUI();
       slideConfirm.disable(false);
@@ -8178,6 +8546,10 @@
       if (surchargeAmount > 0) {
         text += 'Phụ thu' + (surchargeReason ? ' (' + surchargeReason + ')' : '') + ': ' +
           Number(surchargeAmount).toLocaleString('vi-VN') + ' đ\n';
+      }
+      if (lastTrip.voucher && lastTrip.voucher.discount > 0) {
+        text += 'Voucher giảm giá (' + lastTrip.voucher.code + '): -' +
+          Number(lastTrip.voucher.discount).toLocaleString('vi-VN') + ' đ\n';
       }
       text += 'Tổng tiền: ' + Number(lastTrip.total).toLocaleString('vi-VN') + ' đ';
       return text;
@@ -8251,6 +8623,10 @@
       const splitEl = document.getElementById('pdfSplitSummary');
       let splitHtml = '<div style="display:flex; justify-content:space-between; font-size:13.5px; font-weight:700; color:#1565C0; padding:3px 0;">' +
         '<span>Tiền ship</span><span>' + Number(pdfShipTotal).toLocaleString('vi-VN') + ' đ</span></div>';
+      if (lastTrip.voucher && lastTrip.voucher.discount > 0) {
+        splitHtml += '<div style="display:flex; justify-content:space-between; font-size:13.5px; font-weight:700; color:#15803d; padding:3px 0;">' +
+          '<span>Voucher (' + escapeHtml_(lastTrip.voucher.code) + ')</span><span>-' + Number(lastTrip.voucher.discount).toLocaleString('vi-VN') + ' đ</span></div>';
+      }
       if (pdfFoodTotal > 0) {
         splitHtml += '<div style="display:flex; justify-content:space-between; font-size:13.5px; font-weight:700; color:#2e7d32; padding:3px 0;">' +
           '<span>Tiền đồ ăn / hàng hoá</span><span>' + Number(pdfFoodTotal).toLocaleString('vi-VN') + ' đ</span></div>';
@@ -8744,8 +9120,509 @@
         if (ltp && !ltp.classList.contains('hidden')) closeLiveTripPrompt();
         const ltr = document.getElementById('liveTripResumeOverlay');
         if (ltr && !ltr.classList.contains('hidden')) closeLiveResumeModal_();
+        const vpo = document.getElementById('voucherPickerOverlay');
+        if (vpo && !vpo.classList.contains('hidden')) closeVoucherPickerModal();
       }
     });
+
+    // ================= VOUCHER GIẢM GIÁ CƯỚC & CHẾ ĐỘ TÍNH TIỀN ADMIN =================
+    const DEFAULT_DRIVER_VOUCHER_ = {
+      code: 'KHACHQUEN5K',
+      title: 'Khách quen (-5.000đ)',
+      type: 'fixed',
+      value: 5000,
+      maxDiscount: 0,
+      minKm: 0,
+      minShipFee: 10000,
+      fromDate: '',
+      toDate: '',
+      maxUses: 0,
+      usedCount: 0,
+      enabled: true,
+      isDriverDefault: true
+    };
+    let calcVouchers_ = [Object.assign({}, DEFAULT_DRIVER_VOUCHER_)];
+    let adminVouchers_ = [Object.assign({}, DEFAULT_DRIVER_VOUCHER_)];
+    let appliedVoucher_ = null;
+    let adminCalcInitialized_ = false;
+
+    function openAdminCalculatorMode() {
+      if (!isAdminUser()) return;
+      document.getElementById('adminShell').classList.add('hidden');
+      document.getElementById('adminBottomNav').classList.add('hidden');
+      document.getElementById('adminReturnBar').classList.remove('hidden');
+      document.getElementById('appShell').classList.remove('hidden');
+      document.getElementById('bottomNav').classList.remove('hidden');
+      if (!adminCalcInitialized_) {
+        adminCalcInitialized_ = true;
+        const name = (currentUser && currentUser.fullName) || 'Quản trị viên';
+        document.getElementById('userNameDisplay').textContent = name + ' (ADMIN)';
+        document.getElementById('settingsUserName').textContent = name + ' (ADMIN)';
+        switchTab('mainTab');
+        loadCurrentPrice();
+        loadUserProfile();
+        restoreCachedBankInfo_();
+        loadBankInfo();
+        loadDrafts();
+        loadRoundingConfig();
+        loadWeatherIcon();
+        primeMyLocationForSuggest_();
+        measureAppStability(false);
+      }
+      loadCalcVoucherOptions_();
+    }
+
+    function returnToAdminDashboard() {
+      if (!isAdminUser()) return;
+      closeSettingsModal();
+      closeStabilityModal();
+      closeVoucherPickerModal();
+      document.getElementById('adminReturnBar').classList.add('hidden');
+      document.getElementById('appShell').classList.add('hidden');
+      document.getElementById('bottomNav').classList.add('hidden');
+      document.getElementById('adminShell').classList.remove('hidden');
+      document.getElementById('adminBottomNav').classList.remove('hidden');
+      loadAdminVouchers();
+    }
+
+    function todayYmdClient_() {
+      const d = new Date();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return d.getFullYear() + '-' + m + '-' + day;
+    }
+
+    function evaluateVoucherClient_(v, shipTotal, distKm) {
+      if (!v || !v.code) return { ok: false, discount: 0, reason: 'Mã không hợp lệ.' };
+      if (!isAdminUser() && v.code !== 'KHACHQUEN5K') {
+        return { ok: false, discount: 0, reason: 'Tài xế chỉ được áp dụng mã KHACHQUEN5K.' };
+      }
+      if (!v.enabled) {
+        return { ok: false, discount: 0, reason: 'Đang tạm khoá bởi ADMIN' };
+      }
+      const today = todayYmdClient_();
+      if (v.fromDate && today < v.fromDate) {
+        return { ok: false, discount: 0, reason: 'Chưa tới ngày áp dụng (' + v.fromDate + ')' };
+      }
+      if (v.toDate && today > v.toDate) {
+        return { ok: false, discount: 0, reason: 'Đã hết hạn (' + v.toDate + ')' };
+      }
+      if (v.maxUses > 0 && v.usedCount >= v.maxUses) {
+        return { ok: false, discount: 0, reason: 'Đã hết lượt (' + v.usedCount + '/' + v.maxUses + ')' };
+      }
+      if (v.minKm > 0 && distKm + 1e-6 < v.minKm) {
+        return { ok: false, discount: 0, reason: 'Cần chuyến từ ' + v.minKm + ' km' };
+      }
+      if (v.minShipFee > 0 && shipTotal < v.minShipFee) {
+        return { ok: false, discount: 0, reason: 'Cần tiền ship từ ' + Number(v.minShipFee).toLocaleString('vi-VN') + 'đ' };
+      }
+      let raw = v.type === 'percent'
+        ? Math.round(shipTotal * (Number(v.value) / 100))
+        : Math.round(Number(v.value) || 0);
+      if (v.type === 'percent' && v.maxDiscount > 0) {
+        raw = Math.min(raw, Math.round(v.maxDiscount));
+      }
+      const discount = Math.max(0, Math.min(Math.round(shipTotal), raw));
+      if (discount <= 0) return { ok: false, discount: 0, reason: 'Chưa có tiền ship để giảm' };
+      return { ok: true, discount: discount, reason: '' };
+    }
+
+    function loadCalcVoucherOptions_() {
+      if (!currentUser) return;
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (res && res.success && Array.isArray(res.items) && res.items.length) {
+            calcVouchers_ = res.items;
+            // Đồng bộ lại voucher đang áp nếu trạng thái trên server vừa đổi
+            if (appliedVoucher_) {
+              const latest = calcVouchers_.find(function(x) { return x.code === appliedVoucher_.code; });
+              appliedVoucher_ = latest || null;
+              if (lastTrip) recalcTotal();
+            } else {
+              renderResultVoucherBox_();
+            }
+          }
+        })
+        .withFailureHandler(function() {
+          // Dự phòng khi Code.gs chưa triển khai bản mới
+          if (!calcVouchers_.length) calcVouchers_ = [Object.assign({}, DEFAULT_DRIVER_VOUCHER_)];
+          renderResultVoucherBox_();
+        })
+        .getVoucherOptionsForCalc(currentUser.username);
+    }
+
+    function renderResultVoucherBox_() {
+      const box = document.getElementById('rVoucherBox');
+      if (!box) return;
+      if (!lastTrip) { box.innerHTML = ''; return; }
+      const rawShip = baseTotal + surchargeAmount;
+      const distKm = Number(lastTrip.distanceKm) || 0;
+
+      if (appliedVoucher_) {
+        const ev = evaluateVoucherClient_(appliedVoucher_, rawShip, distKm);
+        if (ev.ok) {
+          const changeBtn = isAdminUser()
+            ? '<button type="button" class="voucher-chip-btn" onclick="openVoucherPickerModal()">Đổi mã</button>'
+            : '';
+          box.innerHTML =
+            '<div class="voucher-applied-chip">' +
+              '<span>✓ Đã áp <b>' + escapeHtml_(appliedVoucher_.code) + '</b> (-' + Number(ev.discount).toLocaleString('vi-VN') + 'đ tiền ship)</span>' +
+              '<span class="voucher-chip-actions">' + changeBtn +
+                '<button type="button" class="voucher-chip-btn remove" onclick="removeAppliedVoucher()">Bỏ mã</button>' +
+              '</span>' +
+            '</div>';
+          return;
+        }
+      }
+
+      if (isAdminUser()) {
+        box.innerHTML = '<button type="button" class="voucher-apply-btn" onclick="openVoucherPickerModal()">🏷 Chọn / Nhập mã Voucher giảm giá (Quyền ADMIN)</button>';
+        return;
+      }
+
+      // Tài xế thường: CHỈ được phép áp duy nhất mã KHACHQUEN5K
+      const kq = calcVouchers_.find(function(x) { return x.code === 'KHACHQUEN5K'; }) || DEFAULT_DRIVER_VOUCHER_;
+      const ev = evaluateVoucherClient_(kq, rawShip, distKm);
+      if (ev.ok) {
+        box.innerHTML = '<button type="button" class="voucher-apply-btn" onclick="applyDriverKhachQuenVoucher()">🏷 Áp mã KHACHQUEN5K (-5.000đ tiền ship)</button>';
+      } else {
+        box.innerHTML = '<button type="button" class="voucher-apply-btn" disabled>🏷 Mã KHACHQUEN5K · ' + escapeHtml_(ev.reason) + '</button>';
+      }
+    }
+
+    function applyDriverKhachQuenVoucher() {
+      if (!lastTrip) return;
+      const kq = calcVouchers_.find(function(x) { return x.code === 'KHACHQUEN5K'; }) || DEFAULT_DRIVER_VOUCHER_;
+      const rawShip = baseTotal + surchargeAmount;
+      const ev = evaluateVoucherClient_(kq, rawShip, Number(lastTrip.distanceKm) || 0);
+      if (!ev.ok) {
+        alert('Không thể áp mã KHACHQUEN5K: ' + ev.reason);
+        return;
+      }
+      appliedVoucher_ = kq;
+      recalcTotal();
+    }
+
+    function removeAppliedVoucher() {
+      appliedVoucher_ = null;
+      recalcTotal();
+    }
+
+    function openVoucherPickerModal() {
+      if (!isAdminUser() || !lastTrip) return;
+      const overlay = document.getElementById('voucherPickerOverlay');
+      document.getElementById('voucherCodeQuickInput').value = '';
+      document.getElementById('voucherPickerError').textContent = '';
+      renderVoucherPickerList_();
+      overlay.classList.remove('hidden');
+      if (!document.body.classList.contains('settings-modal-open')) {
+        settingsModalScrollY_ = window.scrollY || document.documentElement.scrollTop || 0;
+        document.body.style.top = (-settingsModalScrollY_) + 'px';
+        document.body.classList.add('settings-modal-open');
+      }
+      loadCalcVoucherOptions_();
+    }
+
+    function closeVoucherPickerModal() {
+      const overlay = document.getElementById('voucherPickerOverlay');
+      if (overlay) overlay.classList.add('hidden');
+      const s1 = document.getElementById('settingsModalOverlay');
+      const s2 = document.getElementById('stabilityModalOverlay');
+      const s3 = document.getElementById('liveTripPromptOverlay');
+      const s4 = document.getElementById('liveTripResumeOverlay');
+      const anyOpen = (s1 && !s1.classList.contains('hidden')) ||
+                      (s2 && !s2.classList.contains('hidden')) ||
+                      (s3 && !s3.classList.contains('hidden')) ||
+                      (s4 && !s4.classList.contains('hidden'));
+      if (!anyOpen && document.body.classList.contains('settings-modal-open')) {
+        document.body.classList.remove('settings-modal-open');
+        document.body.style.top = '';
+        window.scrollTo(0, settingsModalScrollY_);
+      }
+    }
+
+    function renderVoucherPickerList_() {
+      const listEl = document.getElementById('voucherPickerList');
+      if (!listEl || !lastTrip) return;
+      const rawShip = baseTotal + surchargeAmount;
+      const distKm = Number(lastTrip.distanceKm) || 0;
+      if (!calcVouchers_.length) {
+        listEl.innerHTML = '<div class="hint">Chưa có voucher nào. Vào trang Quản trị ADMIN → tab Voucher để tạo mã.</div>';
+        return;
+      }
+      let html = '';
+      calcVouchers_.forEach(function(v) {
+        const ev = evaluateVoucherClient_(v, rawShip, distKm);
+        const benefit = v.type === 'percent'
+          ? ('Giảm ' + v.value + '%' + (v.maxDiscount > 0 ? ' (tối đa ' + Number(v.maxDiscount).toLocaleString('vi-VN') + 'đ)' : ''))
+          : ('Giảm ' + Number(v.value).toLocaleString('vi-VN') + 'đ');
+        const usesTxt = v.maxUses > 0 ? (' · Đã dùng ' + v.usedCount + '/' + v.maxUses) : (' · Đã dùng ' + v.usedCount + ' lượt');
+        const sub = ev.ok
+          ? (escapeHtml_(v.title) + ' · ' + benefit + usesTxt)
+          : (escapeHtml_(ev.reason) + ' · ' + benefit + usesTxt);
+        const right = ev.ok ? ('-' + Number(ev.discount).toLocaleString('vi-VN') + 'đ') : 'Chưa đủ ĐK';
+        const clickAttr = ev.ok ? ('onclick="selectAdminVoucherCode_(\'' + escapeHtml_(v.code) + '\')"') : '';
+        html += '<div class="voucher-pick-item' + (ev.ok ? '' : ' disabled') + '" ' + clickAttr + '>' +
+          '<div><div class="voucher-pick-code">' + escapeHtml_(v.code) + '</div>' +
+          '<div class="voucher-pick-desc">' + sub + '</div></div>' +
+          '<div class="voucher-pick-save">' + right + '</div></div>';
+      });
+      listEl.innerHTML = html;
+    }
+
+    function selectAdminVoucherCode_(code) {
+      if (!isAdminUser() || !lastTrip) return;
+      const norm = String(code || '').trim().toUpperCase();
+      const v = calcVouchers_.find(function(x) { return x.code === norm; });
+      const errEl = document.getElementById('voucherPickerError');
+      if (!v) {
+        if (errEl) errEl.textContent = 'Không tìm thấy mã voucher ' + norm + '.';
+        return;
+      }
+      const ev = evaluateVoucherClient_(v, baseTotal + surchargeAmount, Number(lastTrip.distanceKm) || 0);
+      if (!ev.ok) {
+        if (errEl) errEl.textContent = 'Không áp được: ' + ev.reason;
+        return;
+      }
+      appliedVoucher_ = v;
+      closeVoucherPickerModal();
+      recalcTotal();
+    }
+
+    function applyAdminVoucherByInput_() {
+      const code = (document.getElementById('voucherCodeQuickInput').value || '').trim().toUpperCase();
+      if (!code) return;
+      selectAdminVoucherCode_(code);
+    }
+
+    // ---------- QUẢN LÝ VOUCHER TRÊN TRANG ADMIN ----------
+    function onAdminVoucherTypeChange_() {
+      const isPct = document.getElementById('avTypeSelect').value === 'percent';
+      document.getElementById('avValueLabel').textContent = isPct ? 'Phần trăm giảm (%) *' : 'Số tiền giảm (đ) *';
+      document.getElementById('avValueInput').placeholder = isPct ? 'VD: 15' : 'VD: 15000';
+      document.getElementById('avMaxDiscWrap').classList.toggle('hidden', !isPct);
+    }
+
+    function resetAdminVoucherForm_() {
+      document.getElementById('avCodeInput').value = '';
+      document.getElementById('avCodeInput').disabled = false;
+      document.getElementById('avTitleInput').value = '';
+      document.getElementById('avTypeSelect').value = 'fixed';
+      document.getElementById('avValueInput').value = '';
+      document.getElementById('avMaxDiscInput').value = '';
+      document.getElementById('avMinShipInput').value = '';
+      document.getElementById('avMinKmInput').value = '';
+      document.getElementById('avMaxUsesInput').value = '';
+      document.getElementById('avFromDateInput').value = '';
+      document.getElementById('avToDateInput').value = '';
+      document.getElementById('adminVoucherError').textContent = '';
+      document.getElementById('adminVoucherFormHeading').textContent = 'Tạo / Cập nhật Voucher (Chỉ ADMIN được áp mã)';
+      onAdminVoucherTypeChange_();
+    }
+
+    function editAdminVoucher_(code) {
+      const v = adminVouchers_.find(function(x) { return x.code === code; });
+      if (!v || v.code === 'KHACHQUEN5K') return;
+      document.getElementById('avCodeInput').value = v.code;
+      document.getElementById('avTitleInput').value = v.title || '';
+      document.getElementById('avTypeSelect').value = v.type || 'fixed';
+      onAdminVoucherTypeChange_();
+      document.getElementById('avValueInput').value = v.value || '';
+      document.getElementById('avMaxDiscInput').value = v.maxDiscount || '';
+      document.getElementById('avMinShipInput').value = v.minShipFee || '';
+      document.getElementById('avMinKmInput').value = v.minKm || '';
+      document.getElementById('avMaxUsesInput').value = v.maxUses || '';
+      document.getElementById('avFromDateInput').value = v.fromDate || '';
+      document.getElementById('avToDateInput').value = v.toDate || '';
+      document.getElementById('adminVoucherFormHeading').textContent = 'Đang sửa Voucher: ' + v.code;
+      document.getElementById('adminVoucherError').textContent = '';
+      document.getElementById('avCodeInput').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function renderAdminVouchers_(items, logs) {
+      adminVouchers_ = Array.isArray(items) && items.length ? items : [Object.assign({}, DEFAULT_DRIVER_VOUCHER_)];
+      calcVouchers_ = adminVouchers_.slice();
+
+      const kq = adminVouchers_.find(function(x) { return x.code === 'KHACHQUEN5K'; }) || DEFAULT_DRIVER_VOUCHER_;
+      const kqStatus = document.getElementById('adminKqStatusText');
+      const kqUsed = document.getElementById('adminKqUsedText');
+      const kqBtn = document.getElementById('adminKqToggleBtn');
+      if (kqStatus) {
+        kqStatus.textContent = kq.enabled ? '● Đang MỞ cho tài xế sử dụng' : '● Đang TẠM KHOÁ (tài xế không bấm được)';
+        kqStatus.style.color = kq.enabled ? '#15803d' : '#dc2626';
+      }
+      if (kqUsed) kqUsed.textContent = 'Tổng số lượt đã áp dụng: ' + (kq.usedCount || 0) + ' lượt';
+      if (kqBtn) {
+        kqBtn.disabled = false;
+        kqBtn.textContent = kq.enabled ? 'Tạm khoá mã này' : 'Mở lại mã này';
+        kqBtn.style.background = kq.enabled ? '#dc2626' : '#16a34a';
+      }
+
+      const customList = adminVouchers_.filter(function(x) { return x.code !== 'KHACHQUEN5K'; });
+      const kpiEl = document.getElementById('adminKpiVouchers');
+      const kpiDot = document.getElementById('adminKpiDotVouchers');
+      const activeCount = adminVouchers_.filter(function(x) { return x.enabled; }).length;
+      if (kpiEl) kpiEl.textContent = activeCount + ' mã đang mở';
+      if (kpiDot) kpiDot.classList.toggle('on', activeCount > 0);
+
+      const listEl = document.getElementById('adminVoucherList');
+      if (listEl) {
+        if (!customList.length) {
+          listEl.innerHTML = '<div class="hint" style="margin-top:0;">Chưa có mã voucher riêng nào của ADMIN. Hãy điền khung phía trên để tạo mã đầu tiên.</div>';
+        } else {
+          let html = '';
+          customList.forEach(function(v) {
+            const benefit = v.type === 'percent'
+              ? ('Giảm ' + v.value + '%' + (v.maxDiscount > 0 ? ' (trần ' + Number(v.maxDiscount).toLocaleString('vi-VN') + 'đ)' : ''))
+              : ('Giảm ' + Number(v.value).toLocaleString('vi-VN') + 'đ');
+            const conds = [];
+            if (v.minShipFee > 0) conds.push('Ship ≥ ' + Number(v.minShipFee).toLocaleString('vi-VN') + 'đ');
+            if (v.minKm > 0) conds.push('Km ≥ ' + v.minKm);
+            if (v.fromDate || v.toDate) conds.push('Hạn: ' + (v.fromDate || '...') + ' → ' + (v.toDate || '...'));
+            const uses = v.maxUses > 0 ? ('Đã dùng ' + v.usedCount + '/' + v.maxUses + ' lượt') : ('Đã dùng ' + v.usedCount + ' lượt (không giới hạn)');
+            const badge = v.enabled
+              ? '<span style="font-size:11.5px;font-weight:700;color:#15803d;background:#dcfce7;padding:2px 8px;border-radius:999px;">Đang mở</span>'
+              : '<span style="font-size:11.5px;font-weight:700;color:#dc2626;background:#fee2e2;padding:2px 8px;border-radius:999px;">Tạm khoá</span>';
+            html += '<div class="admin-voucher-card">' +
+              '<div class="admin-voucher-head"><span class="admin-voucher-code">' + escapeHtml_(v.code) + ' — ' + escapeHtml_(v.title) + '</span>' + badge + '</div>' +
+              '<div class="admin-voucher-meta"><b>' + benefit + '</b> · ' + uses + (conds.length ? ('<br>' + escapeHtml_(conds.join(' · '))) : '') + '</div>' +
+              '<div class="admin-voucher-actions">' +
+                '<button type="button" class="secondary-btn" onclick="editAdminVoucher_(\'' + escapeHtml_(v.code) + '\')">Sửa</button>' +
+                '<button type="button" onclick="toggleCustomVoucher_(\'' + escapeHtml_(v.code) + '\',' + (!v.enabled) + ')" style="background:' + (v.enabled ? '#d97706' : '#16a34a') + ';">' + (v.enabled ? 'Tạm khoá' : 'Mở lại') + '</button>' +
+                '<button type="button" onclick="deleteAdminVoucher_(\'' + escapeHtml_(v.code) + '\')" style="background:#dc2626;">Xoá</button>' +
+              '</div></div>';
+          });
+          listEl.innerHTML = html;
+        }
+      }
+
+      if (Array.isArray(logs)) {
+        const logsEl = document.getElementById('adminVoucherLogs');
+        if (logsEl) {
+          if (!logs.length) {
+            logsEl.innerHTML = '<div class="hint" style="margin-top:0;">Chưa có chuyến nào chốt đơn kèm Voucher.</div>';
+          } else {
+            let lHtml = '';
+            logs.forEach(function(lg) {
+              lHtml += '<div style="padding:8px 0;border-bottom:1px solid rgba(148,163,184,0.22);font-size:12.5px;line-height:1.45;">' +
+                '<b>' + escapeHtml_(lg.code) + '</b> (-' + Number(lg.discountAmount).toLocaleString('vi-VN') + 'đ) · ' +
+                'Tài khoản: <b>' + escapeHtml_(lg.username) + '</b> · <span style="color:#64748b;">' + escapeHtml_(lg.time) + '</span><br>' +
+                '<span style="color:#64748b;">' + escapeHtml_(lg.origin) + ' → ' + escapeHtml_(lg.destination) +
+                ' (Ship: ' + Number(lg.shipBefore).toLocaleString('vi-VN') + 'đ → ' + Number(lg.shipAfter).toLocaleString('vi-VN') + 'đ)</span></div>';
+            });
+            logsEl.innerHTML = lHtml;
+          }
+        }
+      }
+    }
+
+    function loadAdminVouchers() {
+      if (!currentUser || !isAdminUser()) return;
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (res && res.success) {
+            renderAdminVouchers_(res.items, res.logs);
+          } else {
+            document.getElementById('adminVoucherError').textContent = (res && res.message) || 'Không tải được voucher.';
+          }
+        })
+        .withFailureHandler(function(err) {
+          renderAdminVouchers_(adminVouchers_, []);
+          const errEl = document.getElementById('adminVoucherError');
+          if (errEl && /Hàm không hợp lệ/.test(String(err && err.message))) {
+            errEl.style.color = '#d97706';
+            errEl.textContent = 'Lưu ý: Hãy dán Code.gs mới lên Apps Script và chọn Triển khai → Quản lý bản triển khai → Phiên bản mới để lưu Voucher lên Google Sheet.';
+          }
+        })
+        .listVouchersForAdmin(currentUser.username);
+    }
+
+    function toggleKhachQuenVoucher_() {
+      if (!isAdminUser()) return;
+      const kq = adminVouchers_.find(function(x) { return x.code === 'KHACHQUEN5K'; }) || DEFAULT_DRIVER_VOUCHER_;
+      const btn = document.getElementById('adminKqToggleBtn');
+      if (btn) btn.disabled = true;
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (res && res.success) renderAdminVouchers_(res.items);
+          else {
+            if (btn) btn.disabled = false;
+            alert((res && res.message) || 'Không đổi được trạng thái mã KHACHQUEN5K.');
+          }
+        })
+        .withFailureHandler(function(err) {
+          if (btn) btn.disabled = false;
+          alert('Lỗi kết nối (hãy kiểm tra Code.gs đã cập nhật Phiên bản mới chưa): ' + err.message);
+        })
+        .toggleVoucherEnabled(currentUser.username, 'KHACHQUEN5K', !kq.enabled);
+    }
+
+    function toggleCustomVoucher_(code, nextEnabled) {
+      if (!isAdminUser()) return;
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (res && res.success) renderAdminVouchers_(res.items);
+          else alert((res && res.message) || 'Không cập nhật được trạng thái voucher.');
+        })
+        .withFailureHandler(function(err) { alert('Lỗi: ' + err.message); })
+        .toggleVoucherEnabled(currentUser.username, code, !!nextEnabled);
+    }
+
+    function deleteAdminVoucher_(code) {
+      if (!isAdminUser()) return;
+      if (!confirm('Xoá vĩnh viễn mã voucher ' + code + '?')) return;
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (res && res.success) renderAdminVouchers_(res.items);
+          else alert((res && res.message) || 'Không xoá được voucher.');
+        })
+        .withFailureHandler(function(err) { alert('Lỗi: ' + err.message); })
+        .deleteVoucher(currentUser.username, code);
+    }
+
+    function saveAdminVoucher_() {
+      if (!isAdminUser()) return;
+      const errEl = document.getElementById('adminVoucherError');
+      errEl.style.color = '#d32f2f';
+      errEl.textContent = '';
+
+      const payload = {
+        code: (document.getElementById('avCodeInput').value || '').trim().toUpperCase(),
+        title: (document.getElementById('avTitleInput').value || '').trim(),
+        type: document.getElementById('avTypeSelect').value,
+        value: Number(document.getElementById('avValueInput').value) || 0,
+        maxDiscount: Number(document.getElementById('avMaxDiscInput').value) || 0,
+        minShipFee: Number(document.getElementById('avMinShipInput').value) || 0,
+        minKm: Number(document.getElementById('avMinKmInput').value) || 0,
+        maxUses: Number(document.getElementById('avMaxUsesInput').value) || 0,
+        fromDate: document.getElementById('avFromDateInput').value || '',
+        toDate: document.getElementById('avToDateInput').value || '',
+        enabled: true
+      };
+
+      const btn = document.getElementById('avSaveBtn');
+      btn.disabled = true;
+      btn.textContent = 'Đang lưu...';
+      google.script.run
+        .withSuccessHandler(function(res) {
+          btn.disabled = false;
+          btn.textContent = 'Lưu Voucher';
+          if (res && res.success) {
+            resetAdminVoucherForm_();
+            errEl.style.color = '#15803d';
+            errEl.textContent = res.message || 'Đã lưu voucher.';
+            renderAdminVouchers_(res.items);
+          } else {
+            errEl.textContent = (res && res.message) || 'Không lưu được voucher.';
+          }
+        })
+        .withFailureHandler(function(err) {
+          btn.disabled = false;
+          btn.textContent = 'Lưu Voucher';
+          errEl.textContent = 'Lỗi máy chủ (hãy đảm bảo đã cập nhật Code.gs mới lên Apps Script): ' + err.message;
+        })
+        .saveVoucher(currentUser.username, payload);
+    }
 
     // ================= CHUYẾN ĐI TRỰC TIẾP (GPS THỜI GIAN THỰC) =================
     const LIVE_TRIP = {
