@@ -485,7 +485,7 @@
     function viaNominatim() {
       var gate = nominatimThrottle(true);
       if (!gate) return Promise.resolve(''); // đang quá tải theo giới hạn 1 yêu cầu/giây -> dùng Photon
-      return gate.then(function () { return fetchJson(url); }).then(function (json) {
+      return gate.then(function () { return fetchJson(url, 4500); }).then(function (json) {
         if (!json || json.error) throw new Error('bad');
         return nominatimName(json);
       });
@@ -496,10 +496,43 @@
     if (nominatimBlocked()) {
       p = viaPhoton();
     } else {
-      // Photon thường trả lời nhanh hơn -> chạy cùng lúc, ưu tiên Nominatim nếu có đủ chi tiết
+      // Chạy song song Nominatim + Photon:
+      // - Nominatim trả lời trước -> dùng luôn (chi tiết địa chỉ VN tốt hơn).
+      // - Photon trả lời trước -> chỉ chờ thêm tối đa 900ms cho Nominatim; quá giờ thì trả ngay
+      //   kết quả Photon (không bắt tài xế chờ 5-9s khi Nominatim chậm).
       var nomP = viaNominatim().catch(function () { markNominatimBlocked(); return ''; });
       var phoP = viaPhoton().catch(function () { return ''; });
-      p = nomP.then(function (name) { return name || phoP; });
+      p = new Promise(function (resolve) {
+        var settled = false;
+        var nomDone = false, phoDone = false;
+        var phoName = '';
+        var graceTimer = null;
+        function finish(val) {
+          if (settled) return;
+          settled = true;
+          if (graceTimer) clearTimeout(graceTimer);
+          resolve(val || '');
+        }
+        nomP.then(function (name) {
+          nomDone = true;
+          if (name) {
+            if (settled) cachePut(key, { success: true, displayName: name });
+            else finish(name);
+          } else if (phoDone) {
+            finish(phoName);
+          }
+        });
+        phoP.then(function (name) {
+          phoDone = true;
+          phoName = name || '';
+          if (settled) return;
+          if (nomDone) {
+            finish(phoName);
+          } else if (phoName) {
+            graceTimer = setTimeout(function () { finish(phoName); }, 900);
+          }
+        });
+      });
     }
     return p.then(function (name) {
       var res = { success: true, displayName: name || (lat.toFixed(6) + ', ' + lng.toFixed(6)) };

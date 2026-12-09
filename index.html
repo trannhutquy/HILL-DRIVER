@@ -3849,7 +3849,7 @@
     const ONBOARD_KEY = 'taxiapp_onboarded';
     // Phiên bản app hiển thị ở tab Cài đặt. Mỗi lần phát hành bản mới, tăng số này
     // ĐỒNG THỜI với VERSION trong sw.js để người dùng nhận được bản cập nhật.
-    const APP_VERSION = 'v22';
+    const APP_VERSION = 'v23';
     const fieldCoords = { origin: null, destination: null };
     // Tải trước để bấm "Tính tiền" nhanh hơn:
     // - prefetchedGeo: toạ độ đã tìm sẵn trong lúc người dùng đang gõ địa chỉ
@@ -6482,7 +6482,70 @@
     }
 
     // ---------- LẤY VỊ TRÍ HIỆN TẠI ----------
-    function clearCoord(which) { fieldCoords[which] = null; }
+    const locateReqSeq_ = { origin: 0, destination: 0 };
+
+    function clearCoord(which) {
+      fieldCoords[which] = null;
+      if (which in locateReqSeq_) locateReqSeq_[which]++;
+    }
+
+    // Định vị 2 tầng (nhanh + chính xác):
+    // - Gọi song song định vị nhanh (Wi-Fi/4G + cache 30s) và GPS vệ tinh (chính xác cao + cache 10s).
+    // - Cái nào có trước thì trả về NGAY (~0.1-1s) để không bắt tài xế chờ 5-10s khoá vệ tinh.
+    // - Nếu bản nhanh về trước và GPS chính xác cao về sau (lệch > 25m, chính xác hơn) -> gọi onRefine để cập nhật nhẹ.
+    function getFastPosition_(onFirst, onRefine, onError) {
+      let firstPos = null;
+      let failed = 0;
+      let errSent = false;
+
+      function distM_(a, b) {
+        const R = 6371000, rad = Math.PI / 180;
+        const dLat = (b.latitude - a.latitude) * rad;
+        const dLng = (b.longitude - a.longitude) * rad;
+        const h = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+          Math.cos(a.latitude * rad) * Math.cos(b.latitude * rad) *
+          Math.sin(dLng / 2) * Math.sin(dLng / 2);
+        return 2 * R * Math.asin(Math.sqrt(h));
+      }
+
+      function handlePos(pos, isHigh) {
+        if (!firstPos) {
+          firstPos = pos;
+          onFirst(pos);
+          return;
+        }
+        if (isHigh && onRefine) {
+          const prevAcc = firstPos.coords.accuracy || 9999;
+          const newAcc = pos.coords.accuracy || 9999;
+          const moved = distM_(firstPos.coords, pos.coords);
+          if (newAcc + 15 < prevAcc && moved > 25) {
+            firstPos = pos;
+            onRefine(pos);
+          }
+        }
+      }
+
+      function handleErr(err) {
+        failed++;
+        if (errSent || firstPos) return;
+        // Bị từ chối quyền (code 1) -> báo lỗi ngay, không cần chờ nhánh còn lại
+        if ((err && err.code === 1) || failed >= 2) {
+          errSent = true;
+          onError(err);
+        }
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        function(pos) { handlePos(pos, false); },
+        handleErr,
+        { enableHighAccuracy: false, timeout: 4000, maximumAge: 30000 }
+      );
+      navigator.geolocation.getCurrentPosition(
+        function(pos) { handlePos(pos, true); },
+        handleErr,
+        { enableHighAccuracy: true, timeout: 8000, maximumAge: 10000 }
+      );
+    }
 
     function locate(which) {
       if (!navigator.geolocation) {
@@ -6491,40 +6554,48 @@
       }
       const btn = document.getElementById(which + 'LocateBtn');
       const input = document.getElementById(which);
+      const seq = ++locateReqSeq_[which];
       btn.disabled = true;
       btn.textContent = 'Đang định vị...';
 
-      navigator.geolocation.getCurrentPosition(
-        function(pos) {
-          const lat = pos.coords.latitude;
-          const lng = pos.coords.longitude;
-          fieldCoords[which] = { lat: lat, lng: lng };
-          scheduleTripPrefetch_(); // nếu đầu kia đã có toạ độ -> tải trước đường đi + thời tiết
-          input.value = 'Đang xác định địa chỉ...';
+      function applyFix(pos, isRefine) {
+        if (locateReqSeq_[which] !== seq) return;
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        fieldCoords[which] = { lat: lat, lng: lng };
+        myLocationForSuggest = { lat: lat, lng: lng };
+        scheduleTripPrefetch_(); // nếu đầu kia đã có toạ độ -> tải trước đường đi + thời tiết
+        if (!isRefine) input.value = 'Đang xác định địa chỉ...';
 
-          google.script.run
-            .withSuccessHandler(function(res) {
-              input.value = res.displayName;
-              btn.disabled = false;
-              btn.textContent = 'Lấy vị trí hiện tại';
-              updateClearBtnVisibility(which);
-              if (which === 'origin') updateDraftBtnState();
-            })
-            .withFailureHandler(function() {
-              input.value = lat.toFixed(6) + ', ' + lng.toFixed(6);
-              btn.disabled = false;
-              btn.textContent = 'Lấy vị trí hiện tại';
-              updateClearBtnVisibility(which);
-              if (which === 'origin') updateDraftBtnState();
-            })
-            .reverseGeocode(lat, lng);
-        },
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (locateReqSeq_[which] !== seq) return;
+            input.value = res.displayName;
+            btn.disabled = false;
+            btn.textContent = 'Lấy vị trí hiện tại';
+            updateClearBtnVisibility(which);
+            if (which === 'origin') updateDraftBtnState();
+          })
+          .withFailureHandler(function() {
+            if (locateReqSeq_[which] !== seq) return;
+            if (!isRefine) input.value = lat.toFixed(6) + ', ' + lng.toFixed(6);
+            btn.disabled = false;
+            btn.textContent = 'Lấy vị trí hiện tại';
+            updateClearBtnVisibility(which);
+            if (which === 'origin') updateDraftBtnState();
+          })
+          .reverseGeocode(lat, lng);
+      }
+
+      getFastPosition_(
+        function(pos) { applyFix(pos, false); },
+        function(pos) { applyFix(pos, true); },
         function() {
+          if (locateReqSeq_[which] !== seq) return;
           btn.disabled = false;
           btn.textContent = 'Lấy vị trí hiện tại';
           alert('Không lấy được vị trí hiện tại. Hãy cho phép trình duyệt truy cập vị trí và thử lại.');
-        },
-        { enableHighAccuracy: true, timeout: 10000 }
+        }
       );
     }
 
@@ -6632,16 +6703,22 @@
       if (!navigator.geolocation || !mapPicker) return;
       const btn = document.getElementById('mapPickerLocateBtn');
       btn.disabled = true;
-      navigator.geolocation.getCurrentPosition(
+      getFastPosition_(
         function(pos) {
           btn.disabled = false;
+          myLocationForSuggest = { lat: pos.coords.latitude, lng: pos.coords.longitude };
           mapPicker.setView([pos.coords.latitude, pos.coords.longitude], 16);
+        },
+        function(pos) {
+          myLocationForSuggest = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+          if (mapPicker && !document.getElementById('mapPickerOverlay').classList.contains('hidden')) {
+            mapPicker.setView([pos.coords.latitude, pos.coords.longitude], 16);
+          }
         },
         function() {
           btn.disabled = false;
           alert('Không lấy được vị trí hiện tại. Hãy cho phép trình duyệt truy cập vị trí và thử lại.');
-        },
-        { enableHighAccuracy: true, timeout: 10000 }
+        }
       );
     }
 
