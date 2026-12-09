@@ -1625,13 +1625,20 @@
 
     /* Modal cài đặt: hiện nội dung ở giữa màn hình và khoá nền phía sau */
     body.settings-modal-open {
+      position: fixed;
+      left: 0;
+      right: 0;
+      width: 100%;
       overflow: hidden;
       touch-action: none;
     }
     .settings-modal-overlay {
       position: fixed;
       inset: 0;
-      z-index: 2050;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      z-index: 2150;
       background: rgba(15, 23, 42, 0.56);
       backdrop-filter: blur(4px);
       -webkit-backdrop-filter: blur(4px);
@@ -1646,6 +1653,7 @@
       width: 100%;
       max-width: 460px;
       max-height: min(84vh, 680px);
+      max-height: min(84dvh, 680px);
       background: #fff;
       border: 1px solid rgba(148, 163, 184, 0.28);
       border-radius: 20px;
@@ -3517,177 +3525,7 @@
       </div>
     </div>
 
-    <!-- Modal cài đặt: hiện nội dung ở giữa màn hình và khoá nền phía sau -->
-    <div class="settings-modal-overlay hidden" id="settingsModalOverlay" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle" onclick="if (event.target === this) closeSettingsModal()">
-      <div class="settings-modal-card" onclick="event.stopPropagation()">
-        <div class="settings-modal-head">
-          <div class="settings-modal-title" id="settingsModalTitle">Cài đặt</div>
-          <button type="button" class="settings-modal-close" onclick="closeSettingsModal()" aria-label="Đóng">✕</button>
-        </div>
-        <div class="settings-modal-body" id="settingsModalBody">
-      <!-- Panel: Lịch sử -->
-      <div class="settings-panel hidden" id="historyPanel">
-        <h3>Lịch sử đơn hàng (chỉ lưu 7 ngày gần nhất)</h3>
-        <div class="history-list" id="historyList">
-          <div class="history-empty"><span class="spinner"><svg class="mascot-icon" viewBox="0 0 40 40" aria-hidden="true"><g class="mascot-body"><path d="M4,20 L11,16 L11,24 Z" fill="currentColor"/><ellipse cx="20" cy="20" rx="13" ry="7.5" fill="currentColor"/><circle cx="32" cy="14" r="6.5" fill="currentColor"/><path class="ear" d="M28,8 L34,3.5 L32.5,11 Z" fill="currentColor"/><circle cx="34.5" cy="12.5" r="1.4" fill="#fff"/><line class="leg leg-back" x1="13" y1="25.5" x2="7" y2="35" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><line class="leg leg-front" x1="27" y1="25.5" x2="32" y2="35" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></g></svg></span>Đang tải...</div>
-        </div>
-      </div>
 
-      <!-- Panel: Đổi mật khẩu -->
-      <div class="settings-panel hidden" id="changePasswordPanel">
-        <h3>Đổi mật khẩu</h3>
-        <label>Mật khẩu hiện tại</label>
-        <input type="password" id="oldPasswordInput" placeholder="Nhập mật khẩu hiện tại" style="margin-bottom:12px;">
-        <label>Mật khẩu mới</label>
-        <input type="password" id="newPasswordInput" placeholder="Ít nhất 4 ký tự" style="margin-bottom:12px;">
-        <label>Nhập lại mật khẩu mới</label>
-        <input type="password" id="newPasswordInput2" placeholder="Nhập lại mật khẩu mới" style="margin-bottom:12px;">
-        <button id="changePasswordBtn" onclick="saveChangePassword()">Đổi mật khẩu</button>
-        <div class="error" id="changePasswordError"></div>
-      </div>
-
-      <!-- Panel: Giá luỹ kế -->
-      <div class="settings-panel hidden" id="tierPanel">
-        <h3>Cài đặt giá tiền luỹ kế</h3>
-        <div class="hint" style="margin-top:0;">Ví dụ: 2km đầu 20.000đ/km, đến km thứ 5 giá 17.000đ/km, sau km thứ 5 giá 15.000đ/km. Mốc cuối cùng luôn là "trở đi" (không giới hạn).</div>
-        <div class="error hidden" id="tierLockedNotice" style="color:#1565C0;background:#E3F2FD;border-radius:8px;padding:10px 12px;min-height:auto;margin-bottom:12px;"></div>
-        <div id="tierRows"></div>
-        <button type="button" class="secondary-btn" id="tierAddBtn" onclick="addTierRow()">+ Thêm mốc giá</button>
-        <button id="tierSaveBtn" onclick="saveTiers()">Lưu cài đặt giá</button>
-        <div class="error" id="tierError"></div>
-      </div>
-
-      <!-- Panel: Phụ thu tự động theo khung giờ -->
-      <div class="settings-panel hidden" id="timeSurchargePanel">
-        <h3>Phụ thu tự động theo khung giờ</h3>
-        <div class="hint" style="margin-top:0;">App sẽ tự áp dụng phụ thu phù hợp với giờ hiện tại khi tính tiền (VD: 22 → 5 phụ thu 15.000đ giờ khuya, 7 → 9 phụ thu 20% giờ cao điểm). Nếu nhiều khung cùng khớp, khung nhập trước sẽ được áp dụng. Bạn vẫn có thể sửa/xoá phụ thu đã áp cho từng chuyến như bình thường.</div>
-        <div class="error hidden" id="timeSurchargeLockedNotice" style="color:#1565C0;background:#E3F2FD;border-radius:8px;padding:10px 12px;min-height:auto;margin-bottom:12px;"></div>
-        <div id="timeSurchargeRows"></div>
-        <button type="button" class="secondary-btn" id="tsAddBtn" onclick="addTimeSurchargeRow()">+ Thêm khung giờ</button>
-        <button id="tsSaveBtn" onclick="saveTimeSurcharges()">Lưu khung giờ phụ thu</button>
-        <div class="error" id="timeSurchargeError"></div>
-      </div>
-
-      <!-- Panel: Phụ thu tự động khi trời mưa -->
-      <div class="settings-panel hidden" id="rainPanel">
-        <h3>Phụ thu tự động khi trời mưa</h3>
-        <div class="hint" style="margin-top:0;">App sẽ tự kiểm tra thời tiết tại điểm đón (dựa vào toạ độ GPS/địa chỉ điểm đi) mỗi khi tính tiền. Nếu trời đang mưa, phụ thu sẽ tự động cộng thêm — không cần bạn chọn tay. Nếu cùng lúc trúng cả khung giờ phụ thu, 2 khoản sẽ được cộng chung lại.</div>
-        <div class="error hidden" id="rainLockedNotice" style="color:#1565C0;background:#E3F2FD;border-radius:8px;padding:10px 12px;min-height:auto;margin-bottom:12px;"></div>
-        <div class="field-block" style="margin-bottom:12px;">
-          <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-weight:normal;">
-            <input type="checkbox" id="rainEnabledCheckbox" style="width:auto; height:18px;">
-            <span>Bật phụ thu tự động khi trời mưa</span>
-          </label>
-        </div>
-        <div class="ts-row-fields" style="margin-bottom:14px;">
-          <select id="rainType" style="flex:none; width:96px;">
-            <option value="fixed">đ cố định</option>
-            <option value="percent">% giá cước</option>
-          </select>
-          <input type="number" id="rainAmount" placeholder="Giá trị phụ thu" style="flex:1;">
-        </div>
-        <button id="rainSaveBtn" onclick="saveRainSurcharge()">Lưu cài đặt phụ thu mưa</button>
-        <div class="error" id="rainError"></div>
-      </div>
-
-      <!-- Panel: Cảnh báo thời tiết xấu cho chuyến dài -->
-      <div class="settings-panel hidden" id="weatherWarningPanel">
-        <h3>Cảnh báo thời tiết xấu cho chuyến dài</h3>
-        <div class="hint" style="margin-top:0;">Khi tính tiền cho chuyến dài (từ số km bạn chọn bên dưới), app sẽ kiểm tra thời tiết tại điểm đi và điểm đến. Nếu đang mưa hoặc có dông, app sẽ hiện cảnh báo ngay trong kết quả để bạn cân nhắc trước khi nhận chuyến — không chặn việc tính tiền.</div>
-        <div class="field-block" style="margin-bottom:12px;">
-          <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-weight:normal;">
-            <input type="checkbox" id="weatherWarningEnabledCheckbox" style="width:auto; height:18px;">
-            <span>Bật cảnh báo thời tiết xấu cho chuyến dài</span>
-          </label>
-        </div>
-        <div class="field-block" style="margin-bottom:14px;">
-          <label>Chỉ cảnh báo khi chuyến từ (km)</label>
-          <input type="number" id="weatherWarningMinKm" placeholder="VD: 15" min="1">
-        </div>
-        <button onclick="saveWeatherWarningConfig()">Lưu cài đặt cảnh báo thời tiết</button>
-        <div class="error" id="weatherWarningError"></div>
-      </div>
-
-      <!-- Panel: Thông tin ngân hàng / QR thanh toán -->
-      <div class="settings-panel hidden" id="bankPanel">
-        <h3>Thông tin nhận tiền (QR thanh toán)</h3>
-        <div class="hint" style="margin-top:0;">Nhập thông tin tài khoản để tạo mã QR VietQR, hiển thị số tiền chính xác cho từng chuyến để khách quét chuyển khoản. Hỗ trợ cả tài khoản ngân hàng lẫn ví MoMo / ZaloPay (xem hướng dẫn bên dưới khi chọn).</div>
-        <div class="field-block">
-          <label>Ngân hàng / Ví điện tử</label>
-          <select id="bankSelect" onchange="updateBankWalletHint()">
-            <option value="">-- Chọn ngân hàng / ví --</option>
-            <option value="VCB">Vietcombank</option>
-            <option value="TCB">Techcombank</option>
-            <option value="BIDV">BIDV</option>
-            <option value="ICB">VietinBank</option>
-            <option value="ACB">ACB</option>
-            <option value="MB">MB Bank</option>
-            <option value="VPB">VPBank</option>
-            <option value="TPB">TPBank</option>
-            <option value="STB">Sacombank</option>
-            <option value="AGRIBANK">Agribank</option>
-            <option value="HDB">HDBank</option>
-            <option value="OCB">OCB</option>
-            <option value="SHB">SHB</option>
-            <option value="VIB">VIB</option>
-            <option value="MSB">MSB</option>
-            <option value="SEAB">SeABank</option>
-            <option value="EIB">Eximbank</option>
-            <option value="NAB">Nam A Bank</option>
-            <option value="TIMO">Timo</option>
-            <option value="970454">Ngân hàng Bản Việt (BVBank)</option>
-            <option value="970454">Ví MoMo (nhận qua BVBank)</option>
-            <option value="970454">Ví ZaloPay (nhận qua BVBank)</option>
-          </select>
-        </div>
-        <div class="hint" id="bankWalletHint" style="margin-top:-6px;"></div>
-        <div class="field-block">
-          <label>Số tài khoản</label>
-          <input type="text" id="bankAccountNo" placeholder="Nhập số tài khoản">
-        </div>
-        <div class="field-block">
-          <label>Tên chủ tài khoản</label>
-          <input type="text" id="bankAccountName" placeholder="VD: NGUYEN VAN A (không dấu)">
-        </div>
-        <button onclick="saveBankInfo()">Lưu thông tin nhận tiền</button>
-        <div class="error" id="bankError"></div>
-      </div>
-
-      <!-- Panel: Làm tròn tiền tự động -->
-      <div class="settings-panel hidden" id="roundingPanel">
-        <h3>Làm tròn tiền tự động</h3>
-        <div class="hint" style="margin-top:0;">Tự động làm tròn TỔNG TIỀN cuối cùng (đã gồm phụ thu, tiền đồ ăn/hàng hoá) để dễ thu tiền mặt, không còn số lẻ như 47.300đ. Áp dụng ngay khi tính tiền, khách sẽ thấy số đã làm tròn.</div>
-        <div class="error hidden" id="roundingLockedNotice" style="color:#1565C0;background:#E3F2FD;border-radius:8px;padding:10px 12px;min-height:auto;margin-bottom:12px;"></div>
-        <div class="field-block" style="margin-bottom:12px;">
-          <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-weight:normal;">
-            <input type="checkbox" id="roundingEnabledCheckbox" style="width:auto; height:18px;">
-            <span>Bật làm tròn tiền tự động</span>
-          </label>
-        </div>
-        <div class="field-block" style="margin-bottom:14px;">
-          <label>Làm tròn bội số</label>
-          <select id="roundingUnitSelect">
-            <option value="500">500 đ</option>
-            <option value="1000" selected>1.000 đ</option>
-            <option value="2000">2.000 đ</option>
-            <option value="5000">5.000 đ</option>
-            <option value="10000">10.000 đ</option>
-          </select>
-        </div>
-        <div class="field-block" style="margin-bottom:14px;">
-          <label>Chiều làm tròn</label>
-          <select id="roundingModeSelect">
-            <option value="nearest">Gần nhất (có thể lên hoặc xuống)</option>
-            <option value="up">Luôn làm tròn lên (có lợi cho tài xế)</option>
-            <option value="down">Luôn làm tròn xuống (có lợi cho khách)</option>
-          </select>
-        </div>
-        <button id="roundingSaveBtn" onclick="saveRoundingConfig()">Lưu cài đặt làm tròn</button>
-        <div class="error" id="roundingError"></div>
-      </div>
-        </div>
-      </div>
-    </div>
 
     <!-- ---- TAB: SỔ TIỀN (Sổ Chạy Xe — ví App / tiền mặt / lời lãi theo ngày) ---- -->
     <div class="card tab-content" id="moneyTab">
@@ -3917,6 +3755,178 @@
     </div>
   </div>
 
+    <!-- Modal cài đặt: hiện nội dung ở giữa màn hình và khoá nền phía sau -->
+    <div class="settings-modal-overlay hidden" id="settingsModalOverlay" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle" onclick="if (event.target === this) closeSettingsModal()">
+      <div class="settings-modal-card" onclick="event.stopPropagation()">
+        <div class="settings-modal-head">
+          <div class="settings-modal-title" id="settingsModalTitle">Cài đặt</div>
+          <button type="button" class="settings-modal-close" onclick="closeSettingsModal()" aria-label="Đóng">✕</button>
+        </div>
+        <div class="settings-modal-body" id="settingsModalBody">
+      <!-- Panel: Lịch sử -->
+      <div class="settings-panel hidden" id="historyPanel">
+        <h3>Lịch sử đơn hàng (chỉ lưu 7 ngày gần nhất)</h3>
+        <div class="history-list" id="historyList">
+          <div class="history-empty"><span class="spinner"><svg class="mascot-icon" viewBox="0 0 40 40" aria-hidden="true"><g class="mascot-body"><path d="M4,20 L11,16 L11,24 Z" fill="currentColor"/><ellipse cx="20" cy="20" rx="13" ry="7.5" fill="currentColor"/><circle cx="32" cy="14" r="6.5" fill="currentColor"/><path class="ear" d="M28,8 L34,3.5 L32.5,11 Z" fill="currentColor"/><circle cx="34.5" cy="12.5" r="1.4" fill="#fff"/><line class="leg leg-back" x1="13" y1="25.5" x2="7" y2="35" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><line class="leg leg-front" x1="27" y1="25.5" x2="32" y2="35" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></g></svg></span>Đang tải...</div>
+        </div>
+      </div>
+
+      <!-- Panel: Đổi mật khẩu -->
+      <div class="settings-panel hidden" id="changePasswordPanel">
+        <h3>Đổi mật khẩu</h3>
+        <label>Mật khẩu hiện tại</label>
+        <input type="password" id="oldPasswordInput" placeholder="Nhập mật khẩu hiện tại" style="margin-bottom:12px;">
+        <label>Mật khẩu mới</label>
+        <input type="password" id="newPasswordInput" placeholder="Ít nhất 4 ký tự" style="margin-bottom:12px;">
+        <label>Nhập lại mật khẩu mới</label>
+        <input type="password" id="newPasswordInput2" placeholder="Nhập lại mật khẩu mới" style="margin-bottom:12px;">
+        <button id="changePasswordBtn" onclick="saveChangePassword()">Đổi mật khẩu</button>
+        <div class="error" id="changePasswordError"></div>
+      </div>
+
+      <!-- Panel: Giá luỹ kế -->
+      <div class="settings-panel hidden" id="tierPanel">
+        <h3>Cài đặt giá tiền luỹ kế</h3>
+        <div class="hint" style="margin-top:0;">Ví dụ: 2km đầu 20.000đ/km, đến km thứ 5 giá 17.000đ/km, sau km thứ 5 giá 15.000đ/km. Mốc cuối cùng luôn là "trở đi" (không giới hạn).</div>
+        <div class="error hidden" id="tierLockedNotice" style="color:#1565C0;background:#E3F2FD;border-radius:8px;padding:10px 12px;min-height:auto;margin-bottom:12px;"></div>
+        <div id="tierRows"></div>
+        <button type="button" class="secondary-btn" id="tierAddBtn" onclick="addTierRow()">+ Thêm mốc giá</button>
+        <button id="tierSaveBtn" onclick="saveTiers()">Lưu cài đặt giá</button>
+        <div class="error" id="tierError"></div>
+      </div>
+
+      <!-- Panel: Phụ thu tự động theo khung giờ -->
+      <div class="settings-panel hidden" id="timeSurchargePanel">
+        <h3>Phụ thu tự động theo khung giờ</h3>
+        <div class="hint" style="margin-top:0;">App sẽ tự áp dụng phụ thu phù hợp với giờ hiện tại khi tính tiền (VD: 22 → 5 phụ thu 15.000đ giờ khuya, 7 → 9 phụ thu 20% giờ cao điểm). Nếu nhiều khung cùng khớp, khung nhập trước sẽ được áp dụng. Bạn vẫn có thể sửa/xoá phụ thu đã áp cho từng chuyến như bình thường.</div>
+        <div class="error hidden" id="timeSurchargeLockedNotice" style="color:#1565C0;background:#E3F2FD;border-radius:8px;padding:10px 12px;min-height:auto;margin-bottom:12px;"></div>
+        <div id="timeSurchargeRows"></div>
+        <button type="button" class="secondary-btn" id="tsAddBtn" onclick="addTimeSurchargeRow()">+ Thêm khung giờ</button>
+        <button id="tsSaveBtn" onclick="saveTimeSurcharges()">Lưu khung giờ phụ thu</button>
+        <div class="error" id="timeSurchargeError"></div>
+      </div>
+
+      <!-- Panel: Phụ thu tự động khi trời mưa -->
+      <div class="settings-panel hidden" id="rainPanel">
+        <h3>Phụ thu tự động khi trời mưa</h3>
+        <div class="hint" style="margin-top:0;">App sẽ tự kiểm tra thời tiết tại điểm đón (dựa vào toạ độ GPS/địa chỉ điểm đi) mỗi khi tính tiền. Nếu trời đang mưa, phụ thu sẽ tự động cộng thêm — không cần bạn chọn tay. Nếu cùng lúc trúng cả khung giờ phụ thu, 2 khoản sẽ được cộng chung lại.</div>
+        <div class="error hidden" id="rainLockedNotice" style="color:#1565C0;background:#E3F2FD;border-radius:8px;padding:10px 12px;min-height:auto;margin-bottom:12px;"></div>
+        <div class="field-block" style="margin-bottom:12px;">
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-weight:normal;">
+            <input type="checkbox" id="rainEnabledCheckbox" style="width:auto; height:18px;">
+            <span>Bật phụ thu tự động khi trời mưa</span>
+          </label>
+        </div>
+        <div class="ts-row-fields" style="margin-bottom:14px;">
+          <select id="rainType" style="flex:none; width:96px;">
+            <option value="fixed">đ cố định</option>
+            <option value="percent">% giá cước</option>
+          </select>
+          <input type="number" id="rainAmount" placeholder="Giá trị phụ thu" style="flex:1;">
+        </div>
+        <button id="rainSaveBtn" onclick="saveRainSurcharge()">Lưu cài đặt phụ thu mưa</button>
+        <div class="error" id="rainError"></div>
+      </div>
+
+      <!-- Panel: Cảnh báo thời tiết xấu cho chuyến dài -->
+      <div class="settings-panel hidden" id="weatherWarningPanel">
+        <h3>Cảnh báo thời tiết xấu cho chuyến dài</h3>
+        <div class="hint" style="margin-top:0;">Khi tính tiền cho chuyến dài (từ số km bạn chọn bên dưới), app sẽ kiểm tra thời tiết tại điểm đi và điểm đến. Nếu đang mưa hoặc có dông, app sẽ hiện cảnh báo ngay trong kết quả để bạn cân nhắc trước khi nhận chuyến — không chặn việc tính tiền.</div>
+        <div class="field-block" style="margin-bottom:12px;">
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-weight:normal;">
+            <input type="checkbox" id="weatherWarningEnabledCheckbox" style="width:auto; height:18px;">
+            <span>Bật cảnh báo thời tiết xấu cho chuyến dài</span>
+          </label>
+        </div>
+        <div class="field-block" style="margin-bottom:14px;">
+          <label>Chỉ cảnh báo khi chuyến từ (km)</label>
+          <input type="number" id="weatherWarningMinKm" placeholder="VD: 15" min="1">
+        </div>
+        <button onclick="saveWeatherWarningConfig()">Lưu cài đặt cảnh báo thời tiết</button>
+        <div class="error" id="weatherWarningError"></div>
+      </div>
+
+      <!-- Panel: Thông tin ngân hàng / QR thanh toán -->
+      <div class="settings-panel hidden" id="bankPanel">
+        <h3>Thông tin nhận tiền (QR thanh toán)</h3>
+        <div class="hint" style="margin-top:0;">Nhập thông tin tài khoản để tạo mã QR VietQR, hiển thị số tiền chính xác cho từng chuyến để khách quét chuyển khoản. Hỗ trợ cả tài khoản ngân hàng lẫn ví MoMo / ZaloPay (xem hướng dẫn bên dưới khi chọn).</div>
+        <div class="field-block">
+          <label>Ngân hàng / Ví điện tử</label>
+          <select id="bankSelect" onchange="updateBankWalletHint()">
+            <option value="">-- Chọn ngân hàng / ví --</option>
+            <option value="VCB">Vietcombank</option>
+            <option value="TCB">Techcombank</option>
+            <option value="BIDV">BIDV</option>
+            <option value="ICB">VietinBank</option>
+            <option value="ACB">ACB</option>
+            <option value="MB">MB Bank</option>
+            <option value="VPB">VPBank</option>
+            <option value="TPB">TPBank</option>
+            <option value="STB">Sacombank</option>
+            <option value="AGRIBANK">Agribank</option>
+            <option value="HDB">HDBank</option>
+            <option value="OCB">OCB</option>
+            <option value="SHB">SHB</option>
+            <option value="VIB">VIB</option>
+            <option value="MSB">MSB</option>
+            <option value="SEAB">SeABank</option>
+            <option value="EIB">Eximbank</option>
+            <option value="NAB">Nam A Bank</option>
+            <option value="TIMO">Timo</option>
+            <option value="970454">Ngân hàng Bản Việt (BVBank)</option>
+            <option value="970454">Ví MoMo (nhận qua BVBank)</option>
+            <option value="970454">Ví ZaloPay (nhận qua BVBank)</option>
+          </select>
+        </div>
+        <div class="hint" id="bankWalletHint" style="margin-top:-6px;"></div>
+        <div class="field-block">
+          <label>Số tài khoản</label>
+          <input type="text" id="bankAccountNo" placeholder="Nhập số tài khoản">
+        </div>
+        <div class="field-block">
+          <label>Tên chủ tài khoản</label>
+          <input type="text" id="bankAccountName" placeholder="VD: NGUYEN VAN A (không dấu)">
+        </div>
+        <button onclick="saveBankInfo()">Lưu thông tin nhận tiền</button>
+        <div class="error" id="bankError"></div>
+      </div>
+
+      <!-- Panel: Làm tròn tiền tự động -->
+      <div class="settings-panel hidden" id="roundingPanel">
+        <h3>Làm tròn tiền tự động</h3>
+        <div class="hint" style="margin-top:0;">Tự động làm tròn TỔNG TIỀN cuối cùng (đã gồm phụ thu, tiền đồ ăn/hàng hoá) để dễ thu tiền mặt, không còn số lẻ như 47.300đ. Áp dụng ngay khi tính tiền, khách sẽ thấy số đã làm tròn.</div>
+        <div class="error hidden" id="roundingLockedNotice" style="color:#1565C0;background:#E3F2FD;border-radius:8px;padding:10px 12px;min-height:auto;margin-bottom:12px;"></div>
+        <div class="field-block" style="margin-bottom:12px;">
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-weight:normal;">
+            <input type="checkbox" id="roundingEnabledCheckbox" style="width:auto; height:18px;">
+            <span>Bật làm tròn tiền tự động</span>
+          </label>
+        </div>
+        <div class="field-block" style="margin-bottom:14px;">
+          <label>Làm tròn bội số</label>
+          <select id="roundingUnitSelect">
+            <option value="500">500 đ</option>
+            <option value="1000" selected>1.000 đ</option>
+            <option value="2000">2.000 đ</option>
+            <option value="5000">5.000 đ</option>
+            <option value="10000">10.000 đ</option>
+          </select>
+        </div>
+        <div class="field-block" style="margin-bottom:14px;">
+          <label>Chiều làm tròn</label>
+          <select id="roundingModeSelect">
+            <option value="nearest">Gần nhất (có thể lên hoặc xuống)</option>
+            <option value="up">Luôn làm tròn lên (có lợi cho tài xế)</option>
+            <option value="down">Luôn làm tròn xuống (có lợi cho khách)</option>
+          </select>
+        </div>
+        <button id="roundingSaveBtn" onclick="saveRoundingConfig()">Lưu cài đặt làm tròn</button>
+        <div class="error" id="roundingError"></div>
+      </div>
+        </div>
+      </div>
+    </div>
+
   <div id="bottomNav" class="hidden">
     <button type="button" id="quickCalcBtn" class="quick-calc-btn" onclick="openQuickCalc()" title="Tính nhanh giá cước" aria-label="Tính nhanh giá cước"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2.5" width="14" height="19" rx="2"/><line x1="8" y1="6.5" x2="16" y2="6.5"/><line x1="8" y1="11" x2="8" y2="11.01"/><line x1="12" y1="11" x2="12" y2="11.01"/><line x1="16" y1="11" x2="16" y2="11.01"/><line x1="8" y1="15" x2="8" y2="15.01"/><line x1="12" y1="15" x2="12" y2="15.01"/><line x1="16" y1="15" x2="16" y2="15.01"/><line x1="8" y1="18.5" x2="16" y2="18.5"/></svg></button>
     <button type="button" id="reloadAppBtn" class="reload-app-btn" onclick="reloadApp()" title="Tải lại app" aria-label="Tải lại app"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;vertical-align:-4px"><path d="M3.5 12a8.5 8.5 0 0 1 14.6-5.9L20 8"/><polyline points="20 3 20 8 15 8"/><path d="M20.5 12a8.5 8.5 0 0 1-14.6 5.9L4 16"/><polyline points="4 21 4 16 9 16"/></svg></button>
@@ -3978,7 +3988,7 @@
     const ONBOARD_KEY = 'taxiapp_onboarded';
     // Phiên bản app hiển thị ở tab Cài đặt. Mỗi lần phát hành bản mới, tăng số này
     // ĐỒNG THỜI với VERSION trong sw.js để người dùng nhận được bản cập nhật.
-    const APP_VERSION = 'v24';
+    const APP_VERSION = 'v25';
     const fieldCoords = { origin: null, destination: null };
     // Tải trước để bấm "Tính tiền" nhanh hơn:
     // - prefetchedGeo: toạ độ đã tìm sẵn trong lúc người dùng đang gõ địa chỉ
@@ -8215,6 +8225,8 @@
       'rainPanel', 'weatherWarningPanel', 'bankPanel', 'roundingPanel'
     ];
 
+    let settingsModalScrollY_ = 0;
+
     function openSettingsModal(panelId, onOpen) {
       SETTINGS_PANEL_IDS_.forEach(function(id) {
         const el = document.getElementById(id);
@@ -8228,7 +8240,11 @@
       const body = document.getElementById('settingsModalBody');
       if (body) body.scrollTop = 0;
       if (overlay) overlay.classList.remove('hidden');
-      document.body.classList.add('settings-modal-open');
+      if (!document.body.classList.contains('settings-modal-open')) {
+        settingsModalScrollY_ = window.scrollY || document.documentElement.scrollTop || 0;
+        document.body.style.top = (-settingsModalScrollY_) + 'px';
+        document.body.classList.add('settings-modal-open');
+      }
       if (typeof onOpen === 'function') onOpen();
     }
 
@@ -8239,7 +8255,11 @@
         const el = document.getElementById(id);
         if (el) el.classList.add('hidden');
       });
-      document.body.classList.remove('settings-modal-open');
+      if (document.body.classList.contains('settings-modal-open')) {
+        document.body.classList.remove('settings-modal-open');
+        document.body.style.top = '';
+        window.scrollTo(0, settingsModalScrollY_);
+      }
     }
 
     document.addEventListener('keydown', function(e) {
