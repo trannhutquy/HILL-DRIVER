@@ -834,6 +834,46 @@
       padding: 3px 8px;
       border-radius: 999px;
     }
+    .live-fare-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #ffffff;
+      border: 1.5px solid #4ade80;
+      border-radius: 14px;
+      padding: 10px 13px;
+      margin-bottom: 9px;
+      box-shadow: 0 3px 10px rgba(22, 163, 74, 0.08);
+    }
+    .live-fare-left { min-width: 0; }
+    .live-fare-eyebrow {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      color: #15803d;
+    }
+    .live-fare-sub {
+      font-size: 11.5px;
+      color: #64748b;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .live-fare-val {
+      font-size: 23px;
+      font-weight: 800;
+      color: #15803d;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      transition: transform 0.2s cubic-bezier(.34,1.56,.64,1), color 0.2s ease;
+    }
+    .live-fare-val.bump {
+      transform: scale(1.09);
+      color: #16a34a;
+    }
     .live-stats-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -848,7 +888,7 @@
       text-align: center;
     }
     .live-stat-label { font-size: 11px; color: #64748b; font-weight: 600; margin-bottom: 2px; }
-    .live-stat-val { font-size: 16px; font-weight: 800; color: #0f172a; }
+    .live-stat-val { font-size: 16px; font-weight: 800; color: #0f172a; font-variant-numeric: tabular-nums; }
     .live-hud-status { font-size: 12px; color: #475569; margin-bottom: 10px; line-height: 1.4; }
     .live-hud-actions { display: flex; gap: 8px; }
     .live-hud-cancel {
@@ -869,6 +909,11 @@
       font-weight: 700 !important;
     }
     body.dark .live-hud { background: #0f261c; border-color: #1f5c3a; }
+    body.dark .live-fare-banner { background: #112233; border-color: #22c55e; box-shadow: 0 4px 14px rgba(0,0,0,0.35); }
+    body.dark .live-fare-eyebrow { color: #86efac; }
+    body.dark .live-fare-sub { color: #94a3b8; }
+    body.dark .live-fare-val { color: #4ade80; }
+    body.dark .live-fare-val.bump { color: #86efac; }
     body.dark .live-badge { color: #86efac; }
     body.dark .live-wake-pill { background: #143825; color: #86efac; }
     body.dark .live-stat-box { background: #142030; border-color: #1f3b2c; }
@@ -3939,6 +3984,13 @@
           <span class="live-badge"><span class="live-dot"></span>Đang đo chuyến đi trực tiếp</span>
           <span class="live-wake-pill" id="liveWakePill">GPS đang hoạt động</span>
         </div>
+        <div class="live-fare-banner">
+          <div class="live-fare-left">
+            <div class="live-fare-eyebrow">Số tiền tạm tính</div>
+            <div class="live-fare-sub" id="liveFareSub">Xe chạy tới đâu tiền nhảy tới đó</div>
+          </div>
+          <div class="live-fare-val" id="liveFareVal">0 đ</div>
+        </div>
         <div class="live-stats-grid">
           <div class="live-stat-box">
             <div class="live-stat-label">Quãng đường</div>
@@ -4646,7 +4698,7 @@
     const ONBOARD_KEY = 'taxiapp_onboarded';
     // Phiên bản app hiển thị ở tab Cài đặt. Mỗi lần phát hành bản mới, tăng số này
     // ĐỒNG THỜI với VERSION trong sw.js để người dùng nhận được bản cập nhật.
-    const APP_VERSION = 'v31';
+    const APP_VERSION = 'v32';
     const fieldCoords = { origin: null, destination: null };
     // Tải trước để bấm "Tính tiền" nhanh hơn:
     // - prefetchedGeo: toạ độ đã tìm sẵn trong lúc người dùng đang gõ địa chỉ
@@ -9846,10 +9898,220 @@
       }
     }
 
+    // ---------- ĐỒNG HỒ TÍNH TIỀN NHẢY TRỰC TIẾP KHI XE ĐANG CHẠY ----------
+    const LIVE_PRICING_ = {
+      tiers: [{ toKm: null, price: 15000 }],
+      shortTripFlat: { enabled: false, minKm: 0, price: 0 },
+      timeRules: [],
+      rainCfg: { enabled: false, type: 'fixed', amount: 0 },
+      rainMode: 'auto',
+      originRaining: false,
+      zones: []
+    };
+    let liveShownFare_ = 0;
+    let liveTargetFare_ = 0;
+    let liveAnimFrame_ = null;
+    let liveBumpTimer_ = null;
+
+    function initLivePricingFromCache_() {
+      try {
+        const cached = JSON.parse(localStorage.getItem('taxiapp_price_cache') || 'null');
+        if (Array.isArray(cached) && cached.length) LIVE_PRICING_.tiers = cached;
+      } catch (e) {}
+    }
+
+    function loadLivePricingContext_() {
+      initLivePricingFromCache_();
+      if (!currentUser) return;
+      const u = currentUser.username;
+      // gas-shim.js tự động gom cả 6 lệnh dưới đây thành ĐÚNG 1 batch request duy nhất
+      google.script.run.withSuccessHandler(function(t) {
+        if (Array.isArray(t) && t.length) {
+          LIVE_PRICING_.tiers = t;
+          if (LIVE_TRIP.active) updateLiveHud_();
+        }
+      }).getPriceTiers(u);
+      google.script.run.withSuccessHandler(function(cfg) {
+        if (cfg) { LIVE_PRICING_.shortTripFlat = cfg; if (LIVE_TRIP.active) updateLiveHud_(); }
+      }).getShortTripFlatConfig();
+      google.script.run.withSuccessHandler(function(rules) {
+        LIVE_PRICING_.timeRules = Array.isArray(rules) ? rules : [];
+        if (LIVE_TRIP.active) updateLiveHud_();
+      }).getTimeSurcharges(u);
+      google.script.run.withSuccessHandler(function(rc) {
+        if (rc) { LIVE_PRICING_.rainCfg = rc; if (LIVE_TRIP.active) updateLiveHud_(); }
+      }).getRainSurchargeConfig(u);
+      google.script.run.withSuccessHandler(function(ro) {
+        if (ro && ro.mode) { LIVE_PRICING_.rainMode = ro.mode; if (LIVE_TRIP.active) updateLiveHud_(); }
+      }).getRainManualOverride();
+      google.script.run.withSuccessHandler(function(zr) {
+        if (zr && Array.isArray(zr.zones)) { LIVE_PRICING_.zones = zr.zones; if (LIVE_TRIP.active) updateLiveHud_(); }
+      }).getSpecialZones();
+
+      if (LIVE_TRIP.originCoord && typeof window.__hdWeatherPair === 'function') {
+        const oc = LIVE_TRIP.originCoord;
+        window.__hdWeatherPair(oc[0], oc[1], oc[0], oc[1]).then(function(pair) {
+          const w = pair && pair.origin;
+          if (w) {
+            const rainCodes = [51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 95, 96, 99];
+            LIVE_PRICING_.originRaining = (w.isRaining === true || w.isRaining === false)
+              ? w.isRaining
+              : ((Number(w.precipitation) || 0) > 0.1 || rainCodes.indexOf(Number(w.code)) !== -1);
+            if (LIVE_TRIP.active) updateLiveHud_();
+          }
+        }).catch(function() {});
+      }
+    }
+
+    function clientTieredFare_(km, tiers) {
+      let rem = km, prev = 0, total = 0, curRate = 0;
+      const list = (Array.isArray(tiers) && tiers.length) ? tiers : [{ toKm: null, price: 15000 }];
+      for (let i = 0; i < list.length && rem > 1e-7; i++) {
+        const t = list[i];
+        const toKm = (t.toKm === null || t.toKm === undefined || t.toKm === '') ? null : Number(t.toKm);
+        const price = Number(t.price) || 0;
+        const cap = toKm === null ? rem : Math.max(0, Math.min(rem, toKm - prev));
+        if (cap <= 0) { if (toKm !== null) prev = toKm; continue; }
+        total += cap * price;
+        curRate = price;
+        rem -= cap;
+        if (toKm !== null) prev = toKm;
+      }
+      if (!curRate && list.length) curRate = Number(list[0].price) || 0;
+      return { base: Math.round(total), currentRate: curRate };
+    }
+
+    function clientIsHourInRange_(h, fromH, toH) {
+      if (fromH === toH) return true;
+      return fromH < toH ? (h >= fromH && h < toH) : (h >= fromH || h < toH);
+    }
+
+    function clientPointInZone_(pt, z) {
+      if (!pt || !z) return false;
+      const lat = Number(pt[0]), lng = Number(pt[1]);
+      if (!isFinite(lat) || !isFinite(lng)) return false;
+      if (z.type === 'line') {
+        const pts = z.points || [];
+        const w = Number(z.widthM) || 60;
+        const kx = 111320 * Math.cos(lat * Math.PI / 180), ky = 110540;
+        for (let i = 0; i < pts.length - 1; i++) {
+          const a = pts[i], b = pts[i + 1];
+          const px = (lng - a[1]) * kx, py = (lat - a[0]) * ky;
+          const bx = (b[1] - a[1]) * kx, by = (b[0] - a[0]) * ky;
+          const len2 = bx * bx + by * by;
+          const t = Math.max(0, Math.min(1, len2 > 0 ? (px * bx + py * by) / len2 : 0));
+          const dx = px - t * bx, dy = py - t * by;
+          if (Math.sqrt(dx * dx + dy * dy) <= w) return true;
+        }
+        return false;
+      }
+      return haversineM_([lat, lng], [Number(z.lat), Number(z.lng)]) <= (Number(z.radiusM) || 300);
+    }
+
+    function computeLiveTripFare_(km) {
+      const tiers = LIVE_PRICING_.tiers;
+      const firstRate = (tiers && tiers[0] && Number(tiers[0].price)) || 15000;
+      if (!km || km <= 0.005) {
+        return {
+          total: 0,
+          sub: 'Mốc đầu: ' + Number(firstRate).toLocaleString('vi-VN') + 'đ/km · bắt đầu lăn bánh sẽ nhảy tiền'
+        };
+      }
+
+      const stf = LIVE_PRICING_.shortTripFlat;
+      let base = 0;
+      let rateNote = '';
+      if (stf && stf.enabled && km < Number(stf.minKm)) {
+        base = Math.round(Number(stf.price) || 0);
+        rateNote = 'Giá chuyến ngắn < ' + stf.minKm + 'km';
+      } else {
+        const tf = clientTieredFare_(km, tiers);
+        base = tf.base;
+        rateNote = 'Mốc hiện tại: ' + Number(tf.currentRate).toLocaleString('vi-VN') + 'đ/km';
+      }
+
+      let surAmt = 0;
+      const surNames = [];
+      // 1) Phụ thu khung giờ
+      const now = new Date();
+      const curH = now.getHours() + now.getMinutes() / 60;
+      for (let i = 0; i < LIVE_PRICING_.timeRules.length; i++) {
+        const r = LIVE_PRICING_.timeRules[i];
+        if (clientIsHourInRange_(curH, Number(r.fromHour), Number(r.toHour))) {
+          const a = r.type === 'percent' ? Math.round(base * Number(r.amount) / 100) : Math.round(Number(r.amount) || 0);
+          if (a > 0) { surAmt += a; surNames.push(r.label || 'Khung giờ'); break; }
+        }
+      }
+      // 2) Phụ thu mưa
+      const rc = LIVE_PRICING_.rainCfg;
+      if (rc && rc.enabled) {
+        const raining = LIVE_PRICING_.rainMode === 'on' ? true : (LIVE_PRICING_.rainMode === 'off' ? false : LIVE_PRICING_.originRaining);
+        if (raining) {
+          const a = rc.type === 'percent' ? Math.round(base * Number(rc.amount) / 100) : Math.round(Number(rc.amount) || 0);
+          if (a > 0) { surAmt += a; surNames.push('Mưa'); }
+        }
+      }
+      // 3) Vùng phụ thu đặc biệt (điểm đi hoặc vị trí xe hiện tại)
+      const oPt = LIVE_TRIP.originCoord;
+      const curPt = LIVE_TRIP.points[LIVE_TRIP.points.length - 1] || oPt;
+      (LIVE_PRICING_.zones || []).forEach(function(z) {
+        if (!z || z.enabled === false) return;
+        const amt = Number(z.amount) || 0;
+        if (amt > 0 && (clientPointInZone_(oPt, z) || clientPointInZone_(curPt, z))) {
+          surAmt += amt;
+          surNames.push(z.name || 'Vùng');
+        }
+      });
+
+      const finalTotal = applyRounding_(base + surAmt);
+      const sub = surAmt > 0
+        ? (rateNote + ' · +' + Number(surAmt).toLocaleString('vi-VN') + 'đ (' + surNames.join(', ') + ')')
+        : rateNote;
+      return { total: finalTotal, sub: sub };
+    }
+
+    function animateLiveFareTo_(target) {
+      const fEl = document.getElementById('liveFareVal');
+      if (!fEl) return;
+      if (target === liveTargetFare_) return;
+      const from = liveShownFare_;
+      const grew = target > liveTargetFare_;
+      liveTargetFare_ = target;
+
+      if (grew) {
+        fEl.classList.add('bump');
+        clearTimeout(liveBumpTimer_);
+        liveBumpTimer_ = setTimeout(function() { fEl.classList.remove('bump'); }, 240);
+      }
+
+      if (liveAnimFrame_) cancelAnimationFrame(liveAnimFrame_);
+      if (Math.abs(target - from) < 100) {
+        liveShownFare_ = target;
+        fEl.textContent = Number(target).toLocaleString('vi-VN') + ' đ';
+        return;
+      }
+      const startTs = performance.now();
+      const dur = 320;
+      function step(now) {
+        const p = Math.min(1, (now - startTs) / dur);
+        const eased = 1 - Math.pow(1 - p, 3);
+        liveShownFare_ = Math.round(from + (target - from) * eased);
+        fEl.textContent = Number(liveShownFare_).toLocaleString('vi-VN') + ' đ';
+        if (p < 1) {
+          liveAnimFrame_ = requestAnimationFrame(step);
+        } else {
+          liveShownFare_ = target;
+          liveAnimFrame_ = null;
+        }
+      }
+      liveAnimFrame_ = requestAnimationFrame(step);
+    }
+
     function updateLiveHud_() {
       const dEl = document.getElementById('liveDistVal');
       const tEl = document.getElementById('liveTimeVal');
       const sEl = document.getElementById('liveSpeedVal');
+      const fSubEl = document.getElementById('liveFareSub');
       if (dEl) dEl.textContent = LIVE_TRIP.distanceKm.toFixed(2).replace('.', ',') + ' km';
       if (tEl && LIVE_TRIP.startedAt) {
         const sec = Math.max(0, Math.floor((Date.now() - LIVE_TRIP.startedAt) / 1000));
@@ -9858,6 +10120,10 @@
         tEl.textContent = mm + ':' + ss;
       }
       if (sEl) sEl.textContent = Math.round(LIVE_TRIP.lastSpeedKmh || 0) + ' km/h';
+
+      const fareInfo = computeLiveTripFare_(LIVE_TRIP.distanceKm);
+      if (fSubEl) fSubEl.textContent = fareInfo.sub;
+      animateLiveFareTo_(fareInfo.total);
     }
 
     function clearLiveMapLayers_() {
@@ -9926,6 +10192,9 @@
         LIVE_TRIP.distanceKm = 0;
       }
       LIVE_TRIP.lastSpeedKmh = 0;
+      liveShownFare_ = 0;
+      liveTargetFare_ = -1;
+      loadLivePricingContext_();
       persistLiveTrip_();
 
       const hud = document.getElementById('liveTripHud');
