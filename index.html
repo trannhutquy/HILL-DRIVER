@@ -847,6 +847,78 @@
       padding: 3px 8px;
       border-radius: 999px;
     }
+    .live-pip-btn {
+      width: auto !important;
+      margin: 0 !important;
+      padding: 4px 10px !important;
+      font-size: 11.5px !important;
+      font-weight: 700 !important;
+      border-radius: 999px !important;
+      background: #15803d !important;
+      color: #fff !important;
+      border: none !important;
+      box-shadow: 0 2px 6px rgba(21, 128, 61, 0.25) !important;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .live-pip-btn.active { background: #0f172a !important; color: #86efac !important; }
+    body.dark .live-pip-btn { background: #16a34a !important; color: #fff !important; }
+    body.dark .live-pip-btn.active { background: #1e293b !important; color: #4ade80 !important; }
+
+    /* Đồng hồ cước nổi thu nhỏ trong app (kéo thả được ở mọi góc màn hình) */
+    .live-float-mini {
+      position: fixed;
+      right: 12px;
+      bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+      z-index: 1950;
+      background: linear-gradient(135deg, #0f291e, #143d2b);
+      color: #f8fafc;
+      border: 1.5px solid #22c55e;
+      border-radius: 18px;
+      padding: 8px 12px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      max-width: calc(100vw - 24px);
+    }
+    .live-float-mini.hidden { display: none !important; }
+    .live-float-mini-main { min-width: 0; }
+    .live-float-mini-fare {
+      font-size: 17px;
+      font-weight: 800;
+      color: #4ade80;
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .live-float-mini-meta {
+      font-size: 11px;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .live-float-mini-go {
+      width: auto !important;
+      margin: 0 !important;
+      padding: 6px 10px !important;
+      font-size: 11.5px !important;
+      font-weight: 700 !important;
+      border-radius: 11px !important;
+      background: #16a34a !important;
+      color: #fff !important;
+      box-shadow: none !important;
+      flex-shrink: 0;
+    }
     .live-fare-banner {
       display: flex;
       align-items: center;
@@ -3998,8 +4070,11 @@
       <h2>Bản Đồ Chuyến Đi</h2>
       <div class="live-hud hidden" id="liveTripHud">
         <div class="live-hud-top">
-          <span class="live-badge"><span class="live-dot"></span>Đang đo chuyến đi trực tiếp</span>
-          <span class="live-wake-pill" id="liveWakePill">GPS đang hoạt động</span>
+          <span class="live-badge"><span class="live-dot"></span>Đang đo trực tiếp</span>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span class="live-wake-pill" id="liveWakePill">GPS hoạt động</span>
+            <button type="button" class="live-pip-btn" id="livePipBtn" onclick="toggleLiveFloatingPip()">⧉ Cửa sổ nổi</button>
+          </div>
         </div>
         <div class="live-fare-banner">
           <div class="live-fare-left">
@@ -4654,6 +4729,15 @@
     </div>
   </div>
 
+  <!-- Đồng hồ cước cửa sổ nổi thu nhỏ trong app (tự hiện khi chuyển sang tab khác lúc đang chạy trực tiếp, kéo thả tự do) -->
+  <div class="live-float-mini hidden" id="liveInAppFloatingMeter" role="region" aria-label="Đồng hồ cước thu nhỏ">
+    <div class="live-float-mini-main" onclick="switchTab('mapTab')">
+      <div class="live-float-mini-fare"><span class="live-dot"></span><span id="liveMiniFareVal">0 đ</span></div>
+      <div class="live-float-mini-meta" id="liveMiniMetaVal">0,00 km · 00:00</div>
+    </div>
+    <button type="button" class="live-float-mini-go" onclick="switchTab('mapTab')">Bản đồ</button>
+  </div>
+
   <div id="bottomNav" class="hidden">
     <button type="button" id="quickCalcBtn" class="quick-calc-btn" onclick="openQuickCalc()" title="Tính nhanh giá cước" aria-label="Tính nhanh giá cước"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2.5" width="14" height="19" rx="2"/><line x1="8" y1="6.5" x2="16" y2="6.5"/><line x1="8" y1="11" x2="8" y2="11.01"/><line x1="12" y1="11" x2="12" y2="11.01"/><line x1="16" y1="11" x2="16" y2="11.01"/><line x1="8" y1="15" x2="8" y2="15.01"/><line x1="12" y1="15" x2="12" y2="15.01"/><line x1="16" y1="15" x2="16" y2="15.01"/><line x1="8" y1="18.5" x2="16" y2="18.5"/></svg></button>
     <button type="button" id="reloadAppBtn" class="reload-app-btn" onclick="reloadApp()" title="Tải lại app" aria-label="Tải lại app"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;vertical-align:-4px"><path d="M3.5 12a8.5 8.5 0 0 1 14.6-5.9L20 8"/><polyline points="20 3 20 8 15 8"/><path d="M20.5 12a8.5 8.5 0 0 1-14.6 5.9L4 16"/><polyline points="4 21 4 16 9 16"/></svg></button>
@@ -4715,7 +4799,7 @@
     const ONBOARD_KEY = 'taxiapp_onboarded';
     // Phiên bản app hiển thị ở tab Cài đặt. Mỗi lần phát hành bản mới, tăng số này
     // ĐỒNG THỜI với VERSION trong sw.js để người dùng nhận được bản cập nhật.
-    const APP_VERSION = 'v34';
+    const APP_VERSION = 'v35';
     const fieldCoords = { origin: null, destination: null };
     // Tải trước để bấm "Tính tiền" nhanh hơn:
     // - prefetchedGeo: toạ độ đã tìm sẵn trong lúc người dùng đang gõ địa chỉ
@@ -6460,6 +6544,7 @@
       if (tabId === 'settingsTab') {
         renderAppVersion_();
       }
+      updateInAppMiniMeterVisibility_(tabId);
       // Bản đồ giá quanh tôi: chỉ theo dõi vị trí khi đang mở tab Bản đồ (tiết kiệm pin)
       if (window.HDRadar) HDRadar.onTab(tabId);
     }
@@ -10295,7 +10380,7 @@
       }
 
       if (liveAnimFrame_) cancelAnimationFrame(liveAnimFrame_);
-      if (Math.abs(target - from) < 100) {
+      if (Math.abs(target - from) < 100 || document.hidden || isLiveOsPipActive_()) {
         liveShownFare_ = target;
         fEl.textContent = Number(target).toLocaleString('vi-VN') + ' đ';
         return;
@@ -10322,19 +10407,337 @@
       const tEl = document.getElementById('liveTimeVal');
       const sEl = document.getElementById('liveSpeedVal');
       const fSubEl = document.getElementById('liveFareSub');
-      if (dEl) dEl.textContent = LIVE_TRIP.distanceKm.toFixed(2).replace('.', ',') + ' km';
-      if (tEl && LIVE_TRIP.startedAt) {
+      const kmStr_ = LIVE_TRIP.distanceKm.toFixed(2).replace('.', ',') + ' km';
+      let mmStr_ = '00:00';
+      if (LIVE_TRIP.startedAt) {
         const sec = Math.max(0, Math.floor((Date.now() - LIVE_TRIP.startedAt) / 1000));
         const mm = String(Math.floor(sec / 60)).padStart(2, '0');
         const ss = String(sec % 60).padStart(2, '0');
-        tEl.textContent = mm + ':' + ss;
+        mmStr_ = mm + ':' + ss;
       }
-      if (sEl) sEl.textContent = Math.round(LIVE_TRIP.lastSpeedKmh || 0) + ' km/h';
+      const spdStr_ = Math.round(LIVE_TRIP.lastSpeedKmh || 0) + ' km/h';
+      if (dEl) dEl.textContent = kmStr_;
+      if (tEl) tEl.textContent = mmStr_;
+      if (sEl) sEl.textContent = spdStr_;
 
       const fareInfo = computeLiveTripFare_(LIVE_TRIP.distanceKm);
       if (fSubEl) fSubEl.textContent = fareInfo.sub;
       animateLiveFareTo_(fareInfo.total);
+      syncLiveFloatingMeters_(fareInfo, mmStr_, kmStr_, spdStr_);
     }
+
+    // ---------- ĐỒNG HỒ CƯỚC CỬA SỔ NỔI THU NHỎ (Picture-in-Picture đè lên Google Maps / Zalo + Pill nổi kéo thả) ----------
+    let liveDocPipWin_ = null;
+    let livePipCanvas_ = null;
+    let livePipCtx_ = null;
+    let livePipVideo_ = null;
+    let livePipStream_ = null;
+    let liveForceInAppMini_ = false;
+    let currentActiveTabId_ = 'mainTab';
+
+    function isLiveOsPipActive_() {
+      if (liveDocPipWin_ && !liveDocPipWin_.closed) return true;
+      if (livePipVideo_ && document.pictureInPictureElement === livePipVideo_) return true;
+      if (livePipVideo_ && livePipVideo_.webkitPresentationMode === 'picture-in-picture') return true;
+      return false;
+    }
+
+    function updateLivePipBtnLabel_() {
+      const btn = document.getElementById('livePipBtn');
+      if (!btn) return;
+      const on = isLiveOsPipActive_() || liveForceInAppMini_;
+      btn.classList.toggle('active', on);
+      btn.textContent = on ? '⧉ Tắt cửa sổ nổi' : '⧉ Cửa sổ nổi';
+    }
+
+    function updateInAppMiniMeterVisibility_(tabId) {
+      if (tabId) currentActiveTabId_ = tabId;
+      const mini = document.getElementById('liveInAppFloatingMeter');
+      if (!mini) return;
+      const show = LIVE_TRIP.active && (currentActiveTabId_ !== 'mapTab' || liveForceInAppMini_);
+      mini.classList.toggle('hidden', !show);
+    }
+
+    function ensurePipVideoReady_() {
+      if (livePipCanvas_ && livePipVideo_) return;
+      try {
+        const c = document.createElement('canvas');
+        c.width = 480;
+        c.height = 260;
+        const ctx = c.getContext('2d');
+        if (!ctx || typeof c.captureStream !== 'function') return;
+        livePipCanvas_ = c;
+        livePipCtx_ = ctx;
+        drawLivePipCanvasFrame_('0 đ', 'Xe chạy tới đâu tiền nhảy tới đó', '0,00 km', '00:00', '0 km/h');
+
+        const v = document.createElement('video');
+        v.muted = true;
+        v.playsInline = true;
+        v.setAttribute('playsinline', '');
+        v.setAttribute('muted', '');
+        v.style.cssText = 'position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:0.001;pointer-events:none;';
+        document.body.appendChild(v);
+        livePipStream_ = c.captureStream(4);
+        v.srcObject = livePipStream_;
+        v.play().catch(function() {});
+        v.addEventListener('leavepictureinpicture', function() {
+          updateLivePipBtnLabel_();
+        });
+        v.addEventListener('webkitpresentationmodechanged', function() {
+          updateLivePipBtnLabel_();
+        });
+        livePipVideo_ = v;
+      } catch (e) {}
+    }
+
+    function roundRectPip_(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function drawLivePipCanvasFrame_(fareTxt, subTxt, kmTxt, timeTxt, spdTxt) {
+      if (!livePipCtx_ || !livePipCanvas_) return;
+      const ctx = livePipCtx_;
+      const W = livePipCanvas_.width, H = livePipCanvas_.height;
+
+      // Nền tối độ tương phản cao (nhìn cực rõ khi nổi đè lên bản đồ Google Maps sáng/tối)
+      const grad = ctx.createLinearGradient(0, 0, W, H);
+      grad.addColorStop(0, '#0b1f17');
+      grad.addColorStop(1, '#112e22');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Viền xanh lá nhận diện
+      ctx.strokeStyle = '#22c55e';
+      ctx.lineWidth = 4;
+      roundRectPip_(ctx, 3, 3, W - 6, H - 6, 18);
+      ctx.stroke();
+
+      // Dòng tiêu đề + chấm xanh nháy
+      const pulseOn = (Math.floor(Date.now() / 650) % 2) === 0;
+      ctx.beginPath();
+      ctx.arc(26, 28, 6, 0, Math.PI * 2);
+      ctx.fillStyle = pulseOn ? '#4ade80' : '#16a34a';
+      ctx.fill();
+
+      ctx.fillStyle = '#86efac';
+      ctx.font = 'bold 16px "Plus Jakarta Sans", "Segoe UI", Arial, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('HILL DRIVER · ĐỒNG HỒ CƯỚC', 40, 34);
+
+      // Số tiền lớn chính giữa
+      ctx.fillStyle = '#4ade80';
+      ctx.font = '800 54px "Plus Jakarta Sans", "Segoe UI", Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(fareTxt, W / 2, 108);
+
+      // Dòng phụ chú đơn giá / phụ thu
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '600 15px "Plus Jakarta Sans", "Segoe UI", Arial, sans-serif';
+      const cleanSub = String(subTxt || '').length > 46 ? String(subTxt).slice(0, 45) + '…' : String(subTxt || '');
+      ctx.fillText(cleanSub, W / 2, 138);
+
+      // 3 ô chỉ số dưới cùng: Quãng đường · Thời gian · Tốc độ
+      const boxes = [
+        { lab: 'QUÃNG ĐƯỜNG', val: kmTxt },
+        { lab: 'THỜI GIAN', val: timeTxt },
+        { lab: 'TỐC ĐỘ', val: spdTxt }
+      ];
+      const gap = 10, padX = 16;
+      const bw = (W - padX * 2 - gap * 2) / 3;
+      boxes.forEach(function(b, i) {
+        const bx = padX + i * (bw + gap), by = 160, bh = 80;
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.68)';
+        roundRectPip_(ctx, bx, by, bw, bh, 14);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(74, 222, 128, 0.28)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '700 12px "Plus Jakarta Sans", "Segoe UI", Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(b.lab, bx + bw / 2, by + 25);
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '800 22px "Plus Jakarta Sans", "Segoe UI", Arial, sans-serif';
+        ctx.fillText(b.val, bx + bw / 2, by + 58);
+      });
+
+      try {
+        const track = livePipStream_ && livePipStream_.getVideoTracks && livePipStream_.getVideoTracks()[0];
+        if (track && typeof track.requestFrame === 'function') track.requestFrame();
+      } catch (e) {}
+    }
+
+    function syncLiveFloatingMeters_(fareInfo, mmStr, kmStr, spdStr) {
+      const fareTxt = Number(fareInfo ? fareInfo.total : 0).toLocaleString('vi-VN') + ' đ';
+      const subTxt = (fareInfo && fareInfo.sub) || '';
+
+      // 1) Đồng hồ nổi thu nhỏ trong app
+      const mFare = document.getElementById('liveMiniFareVal');
+      const mMeta = document.getElementById('liveMiniMetaVal');
+      if (mFare) mFare.textContent = fareTxt;
+      if (mMeta) mMeta.textContent = kmStr + ' · ' + mmStr + ' · ' + spdStr;
+
+      // 2) Cửa sổ Document Picture-in-Picture (Chrome/Edge máy tính)
+      if (liveDocPipWin_ && !liveDocPipWin_.closed) {
+        const d = liveDocPipWin_.document;
+        const pf = d.getElementById('dpFare');
+        const ps = d.getElementById('dpSub');
+        const pk = d.getElementById('dpKm');
+        const pt = d.getElementById('dpTime');
+        const pv = d.getElementById('dpSpd');
+        if (pf) pf.textContent = fareTxt;
+        if (ps) ps.textContent = subTxt;
+        if (pk) pk.textContent = kmStr;
+        if (pt) pt.textContent = mmStr;
+        if (pv) pv.textContent = spdStr;
+      }
+
+      // 3) Video Canvas Picture-in-Picture (nổi đè lên Google Maps / Zalo trên điện thoại Android / iOS)
+      if (livePipCanvas_) {
+        drawLivePipCanvasFrame_(fareTxt, subTxt, kmStr, mmStr, spdStr);
+      }
+    }
+
+    async function toggleLiveFloatingPip() {
+      if (!LIVE_TRIP.active) return;
+
+      // Nếu đang bật -> tắt đi
+      if (isLiveOsPipActive_() || liveForceInAppMini_) {
+        closeLiveFloatingPip_();
+        return;
+      }
+
+      // Ưu tiên 1: Document Picture-in-Picture (nếu trình duyệt hỗ trợ, có luôn nút bấm Đã tới nơi)
+      if ('documentPictureInPicture' in window && window.documentPictureInPicture && window.documentPictureInPicture.requestWindow) {
+        try {
+          const pipWin = await window.documentPictureInPicture.requestWindow({ width: 320, height: 195 });
+          liveDocPipWin_ = pipWin;
+          pipWin.document.head.innerHTML =
+            '<style>*{box-sizing:border-box;margin:0;padding:0;font-family:"Plus Jakarta Sans","Segoe UI",Arial,sans-serif}' +
+            'body{background:#0b1f17;color:#f8fafc;padding:12px;display:flex;flex-direction:column;justify-content:space-between;height:100vh;border:2px solid #22c55e;border-radius:12px}' +
+            '.top{font-size:11px;font-weight:800;color:#86efac;letter-spacing:.4px}' +
+            '.fare{font-size:30px;font-weight:800;color:#4ade80;text-align:center;margin:2px 0;font-variant-numeric:tabular-nums}' +
+            '.sub{font-size:11px;color:#cbd5e1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+            '.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0}' +
+            '.box{background:rgba(15,23,42,.7);border:1px solid rgba(74,222,128,.28);border-radius:9px;padding:5px 4px;text-align:center}' +
+            '.lab{font-size:9.5px;color:#94a3b8;font-weight:700}.val{font-size:13.5px;font-weight:800;margin-top:1px;font-variant-numeric:tabular-nums}' +
+            'button{width:100%;padding:8px;border:none;border-radius:10px;background:#16a34a;color:#fff;font-weight:700;font-size:13px;cursor:pointer}</style>';
+          pipWin.document.body.innerHTML =
+            '<div class="top">● HILL DRIVER · TRỰC TIẾP</div>' +
+            '<div class="fare" id="dpFare">0 đ</div>' +
+            '<div class="sub" id="dpSub"></div>' +
+            '<div class="grid">' +
+              '<div class="box"><div class="lab">QUÃNG ĐƯỜNG</div><div class="val" id="dpKm">0,00 km</div></div>' +
+              '<div class="box"><div class="lab">THỜI GIAN</div><div class="val" id="dpTime">00:00</div></div>' +
+              '<div class="box"><div class="lab">TỐC ĐỘ</div><div class="val" id="dpSpd">0 km/h</div></div>' +
+            '</div>' +
+            '<button id="dpFinishBtn">Đã tới nơi · Tính tiền</button>';
+          pipWin.document.getElementById('dpFinishBtn').onclick = function() {
+            window.focus();
+            finishLiveTrip();
+          };
+          pipWin.addEventListener('pagehide', function() {
+            liveDocPipWin_ = null;
+            updateLivePipBtnLabel_();
+          });
+          updateLiveHud_();
+          updateLivePipBtnLabel_();
+          return;
+        } catch (e) {}
+      }
+
+      // Ưu tiên 2: Video Canvas Picture-in-Picture (nổi đè lên Google Maps / Zalo trên Android Chrome & Safari)
+      ensurePipVideoReady_();
+      if (livePipVideo_) {
+        try {
+          updateLiveHud_();
+          await livePipVideo_.play();
+          if (document.pictureInPictureEnabled && typeof livePipVideo_.requestPictureInPicture === 'function') {
+            await livePipVideo_.requestPictureInPicture();
+            updateLivePipBtnLabel_();
+            return;
+          }
+          if (typeof livePipVideo_.webkitSupportsPresentationMode === 'function' &&
+              livePipVideo_.webkitSupportsPresentationMode('picture-in-picture')) {
+            livePipVideo_.webkitSetPresentationMode('picture-in-picture');
+            updateLivePipBtnLabel_();
+            return;
+          }
+        } catch (e) {}
+      }
+
+      // Dự phòng 3 (PWA cài trên màn hình chính một số dòng máy chặn PiP hệ thống): bật đồng hồ nổi kéo thả mọi nơi trong app
+      liveForceInAppMini_ = true;
+      updateInAppMiniMeterVisibility_();
+      updateLivePipBtnLabel_();
+      alert('Đã bật Đồng hồ cước nổi thu nhỏ (bạn có thể dùng ngón tay kéo thả đồng hồ tới bất kỳ góc nào trên màn hình). Lưu ý: Nếu muốn đồng hồ nổi đè lên cả Google Maps, hãy mở Hill Driver bằng trình duyệt Chrome/Safari.');
+    }
+
+    function closeLiveFloatingPip_() {
+      liveForceInAppMini_ = false;
+      if (liveDocPipWin_ && !liveDocPipWin_.closed) {
+        try { liveDocPipWin_.close(); } catch (e) {}
+      }
+      liveDocPipWin_ = null;
+      if (document.pictureInPictureElement) {
+        try { document.exitPictureInPicture(); } catch (e) {}
+      }
+      if (livePipVideo_ && livePipVideo_.webkitPresentationMode === 'picture-in-picture') {
+        try { livePipVideo_.webkitSetPresentationMode('inline'); } catch (e) {}
+      }
+      updateInAppMiniMeterVisibility_();
+      updateLivePipBtnLabel_();
+    }
+
+    // Cho phép tài xế kéo thả đồng hồ nổi mini trong app tới bất kỳ góc nào thuận mắt
+    (function initDraggableInAppMiniMeter_() {
+      const el = document.getElementById('liveInAppFloatingMeter');
+      if (!el) return;
+      let dragging = false, moved = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
+      el.addEventListener('pointerdown', function(e) {
+        if (e.target && e.target.tagName === 'BUTTON') return;
+        const rect = el.getBoundingClientRect();
+        dragging = true;
+        moved = false;
+        startX = e.clientX;
+        startY = e.clientY;
+        origLeft = rect.left;
+        origTop = rect.top;
+        try { el.setPointerCapture(e.pointerId); } catch (err) {}
+      });
+      el.addEventListener('pointermove', function(e) {
+        if (!dragging) return;
+        const dx = e.clientX - startX, dy = e.clientY - startY;
+        if (Math.abs(dx) > 5 || Math.abs(dy) > 5) moved = true;
+        if (!moved) return;
+        const maxL = Math.max(8, window.innerWidth - el.offsetWidth - 8);
+        const maxT = Math.max(8, window.innerHeight - el.offsetHeight - 8);
+        const newL = Math.max(8, Math.min(maxL, origLeft + dx));
+        const newT = Math.max(8, Math.min(maxT, origTop + dy));
+        el.style.left = newL + 'px';
+        el.style.top = newT + 'px';
+        el.style.right = 'auto';
+        el.style.bottom = 'auto';
+      });
+      function endDrag(e) {
+        if (!dragging) return;
+        dragging = false;
+        if (moved) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }
+      el.addEventListener('pointerup', endDrag);
+      el.addEventListener('pointercancel', endDrag);
+    })();
 
     function clearLiveMapLayers_() {
       if (map) {
@@ -10359,7 +10762,9 @@
         LIVE_TRIP.timerId = null;
       }
       releaseLiveWakeLock_();
+      closeLiveFloatingPip_();
       clearLiveMapLayers_();
+      updateInAppMiniMeterVisibility_();
       const hud = document.getElementById('liveTripHud');
       if (hud) hud.classList.add('hidden');
       const btn = document.getElementById('liveFinishBtn');
@@ -10405,6 +10810,7 @@
       liveShownFare_ = 0;
       liveTargetFare_ = -1;
       loadLivePricingContext_();
+      ensurePipVideoReady_();
       persistLiveTrip_();
 
       const hud = document.getElementById('liveTripHud');
