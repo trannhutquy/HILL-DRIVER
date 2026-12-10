@@ -6,7 +6,7 @@
  * - Ô bản đồ (tile.openstreetmap.org): lưu lại, vùng đã xem lần sau hiện ngay, không cần tải lại.
  * - Lệnh gọi API Apps Script (POST), tìm địa chỉ, đường đi, thời tiết, QR: KHÔNG can thiệp, luôn đi thẳng ra mạng.
  */
-const VERSION = 'v32';
+const VERSION = 'v33';
 const SHELL_CACHE = 'hd-shell-' + VERSION;
 const CDN_CACHE = 'hd-cdn-' + VERSION;
 const TILE_CACHE = 'hd-tiles-v1'; // không gắn VERSION: ô bản đồ ít đổi, không cần xoá mỗi lần cập nhật app
@@ -24,7 +24,16 @@ const CDN_HOSTS = ['unpkg.com', 'cdnjs.cloudflare.com', 'cdn.jsdelivr.net', 'fon
 self.addEventListener('install', function (event) {
   event.waitUntil(
     caches.open(SHELL_CACHE)
-      .then(function (c) { return c.addAll(SHELL_FILES); })
+      .then(function (c) {
+        // Dùng cache: 'reload' để bỏ qua HTTP cache 10 phút (max-age=600) của GitHub Pages,
+        // đảm bảo mỗi lần lên VERSION mới luôn lấy đúng index.html & JS mới nhất từ máy chủ.
+        return Promise.all(SHELL_FILES.map(function (url) {
+          return fetch(new Request(url, { cache: 'reload' })).then(function (res) {
+            if (!res || !res.ok) throw new Error('Fetch failed: ' + url);
+            return c.put(url, res);
+          });
+        }));
+      })
       .then(function () { return self.skipWaiting(); })
   );
 });
@@ -59,7 +68,7 @@ function shellFirst(request, cacheKey) {
       });
     }
 
-    var network = fetch(request).then(function (res) {
+    var network = fetch(request, { cache: 'no-cache' }).then(function (res) {
       if (res && res.ok) cache.put(key, res.clone());
       return res;
     });
