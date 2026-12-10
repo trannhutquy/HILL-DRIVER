@@ -301,14 +301,14 @@
     .field-with-btn { display: flex; gap: 8px; }
     .field-with-btn input { flex: 1; }
     .input-clear-wrap { position: relative; flex: 1; }
-    .input-clear-wrap input { width: 100%; padding-right: 34px; box-sizing: border-box; }
-    .clear-input-btn {
+    .input-clear-wrap input { width: 100%; padding-right: 36px; box-sizing: border-box; }
+    .clear-input-btn, .paste-input-btn {
       position: absolute;
       right: 6px;
       top: 50%;
       transform: translateY(-50%);
-      width: 24px;
-      height: 24px;
+      width: 26px;
+      height: 26px;
       border-radius: 50%;
       border: none;
       background: #e2e5ea;
@@ -320,10 +320,23 @@
       align-items: center;
       justify-content: center;
       padding: 0;
+      margin: 0;
+      box-shadow: none;
     }
-    .clear-input-btn:hover { background: #d5d9df; }
+    .paste-input-btn {
+      background: transparent;
+      color: #6366F1;
+      border-radius: 8px;
+      opacity: 0.82;
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+    .paste-input-btn:hover { background: #EEF2FF; opacity: 1; transform: translateY(-50%); box-shadow: none; }
+    .paste-input-btn:active { transform: translateY(-50%) scale(0.92); }
+    .clear-input-btn:hover { background: #d5d9df; transform: translateY(-50%); box-shadow: none; }
     body.dark .clear-input-btn { background: #3e3660; color: #ccc; }
     body.dark .clear-input-btn:hover { background: #454c56; }
+    body.dark .paste-input-btn { background: transparent; color: #A5B4FC; }
+    body.dark .paste-input-btn:hover { background: rgba(165, 180, 252, 0.14); }
     .locate-btn {
       width: auto;
       white-space: nowrap;
@@ -3872,9 +3885,11 @@
         <label>Điểm đi</label>
         <div class="field-with-btn">
           <div class="input-clear-wrap">
-            <input type="text" id="origin" placeholder="Nhập địa chỉ điểm đi" autocomplete="off"
+            <input type="text" id="origin" placeholder="Nhập địa chỉ hoặc dán link vị trí" autocomplete="off"
+              onpaste="onAddressPaste(event, 'origin')"
               oninput="clearCoord('origin'); updateDraftBtnState(); onAddressInput('origin'); updateClearBtnVisibility('origin')"
               onfocus="onAddressFocus('origin')" onblur="onAddressBlur('origin')">
+            <button type="button" class="paste-input-btn" id="originPasteBtn" onclick="pasteToAddressField('origin')" title="Dán địa chỉ hoặc link vị trí" aria-label="Dán vị trí điểm đi"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2"/></svg></button>
             <button type="button" class="clear-input-btn hidden" id="originClearBtn" onclick="clearAddressField('origin')" aria-label="Xoá điểm đi">✕</button>
           </div>
           <button type="button" class="locate-btn" id="originLocateBtn" onclick="locate('origin')">Lấy vị trí hiện tại</button>
@@ -3888,9 +3903,11 @@
         <label>Điểm đến</label>
         <div class="field-with-btn">
           <div class="input-clear-wrap">
-            <input type="text" id="destination" placeholder="Nhập địa chỉ điểm đến" autocomplete="off"
+            <input type="text" id="destination" placeholder="Nhập địa chỉ hoặc dán link vị trí" autocomplete="off"
+              onpaste="onAddressPaste(event, 'destination')"
               oninput="clearCoord('destination'); onAddressInput('destination'); updateClearBtnVisibility('destination')"
               onfocus="onAddressFocus('destination')" onblur="onAddressBlur('destination')">
+            <button type="button" class="paste-input-btn" id="destinationPasteBtn" onclick="pasteToAddressField('destination')" title="Dán địa chỉ hoặc link vị trí" aria-label="Dán vị trí điểm đến"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2"/></svg></button>
             <button type="button" class="clear-input-btn hidden" id="destinationClearBtn" onclick="clearAddressField('destination')" aria-label="Xoá điểm đến">✕</button>
           </div>
           <button type="button" class="locate-btn" id="destinationLocateBtn" onclick="locate('destination')">Lấy vị trí hiện tại</button>
@@ -4698,7 +4715,7 @@
     const ONBOARD_KEY = 'taxiapp_onboarded';
     // Phiên bản app hiển thị ở tab Cài đặt. Mỗi lần phát hành bản mới, tăng số này
     // ĐỒNG THỜI với VERSION trong sw.js để người dùng nhận được bản cập nhật.
-    const APP_VERSION = 'v33';
+    const APP_VERSION = 'v34';
     const fieldCoords = { origin: null, destination: null };
     // Tải trước để bấm "Tính tiền" nhanh hơn:
     // - prefetchedGeo: toạ độ đã tìm sẵn trong lúc người dùng đang gõ địa chỉ
@@ -7613,12 +7630,200 @@
       if (which === 'origin') maybePromptLiveTrip_();
     }
 
-    // ---------- NÚT XOÁ NHANH TRONG Ô NHẬP ĐỊA CHỈ ----------
+    // ---------- NÚT DÁN LINK / XOÁ NHANH TRONG Ô NHẬP ĐỊA CHỈ ----------
     function updateClearBtnVisibility(which) {
       const btn = document.getElementById(which + 'ClearBtn');
-      if (!btn) return;
-      const hasText = document.getElementById(which).value.trim().length > 0;
-      btn.classList.toggle('hidden', !hasText);
+      const pasteBtn = document.getElementById(which + 'PasteBtn');
+      const inputEl = document.getElementById(which);
+      if (!inputEl) return;
+      const hasText = inputEl.value.trim().length > 0;
+      if (btn) btn.classList.toggle('hidden', !hasText);
+      if (pasteBtn) pasteBtn.classList.toggle('hidden', hasText);
+    }
+
+    function isValidLatLngClient_(lat, lng) {
+      return isFinite(lat) && isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180 && (Math.abs(lat) > 0.001 || Math.abs(lng) > 0.001);
+    }
+
+    // Tách nhanh toạ độ ngay trên điện thoại (0ms) từ link Google Maps, Apple Maps, link mở từ Zalo hoặc chuỗi toạ độ
+    function parseCoordsFromTextClient_(raw) {
+      const s = String(raw || '').trim();
+      if (!s) return null;
+
+      // 1) Ghim chính xác !3dLAT!4dLNG của Google Maps (lấy cặp cuối cùng)
+      const pins = [];
+      const pinRe = /!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/g;
+      let m;
+      while ((m = pinRe.exec(s)) !== null) {
+        pins.push([parseFloat(m[1]), parseFloat(m[2])]);
+      }
+      if (pins.length) {
+        const last = pins[pins.length - 1];
+        if (isValidLatLngClient_(last[0], last[1])) return { lat: last[0], lng: last[1] };
+      }
+
+      // 2) Query ?q=, ?ll=, ?query=, ?center=, ?daddr=, ?saddr=, destination=, geo:
+      let qm = s.match(/(?:[?&](?:q|ll|query|center|daddr|saddr|destination)=|geo:)\s*(-?\d{1,2}\.\d+)\s*(?:,|%2C|\+|\s+)\s*(-?\d{1,3}\.\d+)/i);
+      if (qm && isValidLatLngClient_(parseFloat(qm[1]), parseFloat(qm[2]))) {
+        return { lat: parseFloat(qm[1]), lng: parseFloat(qm[2]) };
+      }
+
+      // 3) Đường dẫn Google Maps /@LAT,LNG hoặc /search/LAT,LNG hoặc /place/LAT,LNG
+      qm = s.match(/(?:@|\/search\/|\/place\/)(-?\d{1,2}\.\d+)\s*(?:,|%2C|\+)\s*(-?\d{1,3}\.\d+)/i);
+      if (qm && isValidLatLngClient_(parseFloat(qm[1]), parseFloat(qm[2]))) {
+        return { lat: parseFloat(qm[1]), lng: parseFloat(qm[2]) };
+      }
+
+      // 4) Độ-phút-giây (DMS): 10°46'36.8"N 106°42'02.9"E
+      const dms = s.match(/(\d{1,2})°\s*(\d{1,2})['′]\s*(\d{1,2}(?:\.\d+)?)(?:["″]|'')\s*([NSB])\s*[,;\s]+\s*(\d{1,3})°\s*(\d{1,2})['′]\s*(\d{1,2}(?:\.\d+)?)(?:["″]|'')\s*([EWĐD])/i);
+      if (dms) {
+        let la = Number(dms[1]) + Number(dms[2]) / 60 + Number(dms[3]) / 3600;
+        if (dms[4].toUpperCase() === 'S') la = -la;
+        let ln = Number(dms[5]) + Number(dms[6]) / 60 + Number(dms[7]) / 3600;
+        if (dms[8].toUpperCase() === 'W') ln = -ln;
+        if (isValidLatLngClient_(la, ln)) return { lat: la, lng: ln };
+      }
+
+      // 5) Chuỗi toạ độ số thập phân thuần: "10.776889, 106.700806"
+      const dec = s.match(/^\s*(-?\d{1,2}\.\d{3,})\s*[,;\s]+\s*(-?\d{1,3}\.\d{3,})\s*$/);
+      if (dec && isValidLatLngClient_(parseFloat(dec[1]), parseFloat(dec[2]))) {
+        return { lat: parseFloat(dec[1]), lng: parseFloat(dec[2]) };
+      }
+      return null;
+    }
+
+    function applyResolvedLocationToField_(which, lat, lng, presetLabel) {
+      const input = document.getElementById(which);
+      if (!input) return;
+      const seq = ++locateReqSeq_[which];
+      hideSuggestList(which);
+      clearTimeout(addressSearchTimers[which]);
+      clearTimeout(geoPrefetchTimers[which]);
+
+      fieldCoords[which] = { lat: lat, lng: lng };
+      scheduleTripPrefetch_();
+
+      if (presetLabel) {
+        input.value = presetLabel;
+        updateClearBtnVisibility(which);
+        if (which === 'origin') {
+          updateDraftBtnState();
+          maybePromptLiveTrip_();
+        }
+        return;
+      }
+
+      input.value = 'Đang xác định địa chỉ...';
+      updateClearBtnVisibility(which);
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (locateReqSeq_[which] !== seq) return;
+          input.value = (res && res.displayName) || (lat.toFixed(6) + ', ' + lng.toFixed(6));
+          updateClearBtnVisibility(which);
+          if (which === 'origin') {
+            updateDraftBtnState();
+            maybePromptLiveTrip_();
+          }
+        })
+        .withFailureHandler(function() {
+          if (locateReqSeq_[which] !== seq) return;
+          input.value = lat.toFixed(6) + ', ' + lng.toFixed(6);
+          updateClearBtnVisibility(which);
+          if (which === 'origin') {
+            updateDraftBtnState();
+            maybePromptLiveTrip_();
+          }
+        })
+        .reverseGeocode(lat, lng);
+    }
+
+    // Trả về true nếu chuỗi là link bản đồ hoặc toạ độ (đã tự xử lý xong), false nếu là địa chỉ chữ bình thường
+    function tryConsumeLinkOrCoords_(which, rawText) {
+      const text = String(rawText || '').trim();
+      if (!text) return false;
+
+      const direct = parseCoordsFromTextClient_(text);
+      if (direct) {
+        prewarmBackend_();
+        applyResolvedLocationToField_(which, direct.lat, direct.lng, '');
+        return true;
+      }
+
+      if (/https?:\/\/[^\s]+/i.test(text)) {
+        const input = document.getElementById(which);
+        const seq = ++locateReqSeq_[which];
+        hideSuggestList(which);
+        clearTimeout(addressSearchTimers[which]);
+        clearTimeout(geoPrefetchTimers[which]);
+        prewarmBackend_();
+        input.value = 'Đang đọc vị trí từ link...';
+        updateClearBtnVisibility(which);
+
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (locateReqSeq_[which] !== seq) return;
+            if (res && res.success && isValidLatLngClient_(Number(res.lat), Number(res.lng))) {
+              applyResolvedLocationToField_(which, Number(res.lat), Number(res.lng), res.displayName || '');
+            } else {
+              input.value = '';
+              updateClearBtnVisibility(which);
+              alert((res && res.message) || 'Không đọc được toạ độ từ link này. Hãy mở link sang Google Maps rồi sao chép lại link ghim.');
+            }
+          })
+          .withFailureHandler(function(err) {
+            if (locateReqSeq_[which] !== seq) return;
+            input.value = '';
+            updateClearBtnVisibility(which);
+            const msg = String((err && err.message) || '');
+            if (/Hàm không hợp lệ/.test(msg)) {
+              alert('Để giải mã link rút gọn (maps.app.goo.gl), hãy cập nhật Code.gs mới lên Apps Script (Triển khai → Phiên bản mới). Với link Google Maps đầy đủ hoặc toạ độ thì dán dùng được ngay.');
+            } else {
+              alert('Không đọc được link vị trí: ' + msg);
+            }
+          })
+          .resolveMapShareLink(text);
+        return true;
+      }
+      return false;
+    }
+
+    function onAddressPaste(ev, which) {
+      try {
+        const clip = (ev.clipboardData || window.clipboardData).getData('text');
+        if (clip && (parseCoordsFromTextClient_(clip) || /https?:\/\/[^\s]+/i.test(clip))) {
+          ev.preventDefault();
+          tryConsumeLinkOrCoords_(which, clip);
+        }
+      } catch (e) {}
+    }
+
+    function pasteToAddressField(which) {
+      const input = document.getElementById(which);
+      if (!input) return;
+      prewarmBackend_();
+      if (navigator.clipboard && navigator.clipboard.readText) {
+        navigator.clipboard.readText().then(function(clip) {
+          const text = String(clip || '').trim();
+          if (!text) {
+            input.focus();
+            return;
+          }
+          if (tryConsumeLinkOrCoords_(which, text)) return;
+          // Nếu nội dung copy là địa chỉ chữ bình thường -> điền vào ô và tìm gợi ý luôn
+          input.value = text;
+          clearCoord(which);
+          updateClearBtnVisibility(which);
+          if (which === 'origin') updateDraftBtnState();
+          onAddressInput(which);
+        }).catch(function() {
+          input.focus();
+          alert('Trình duyệt chưa cấp quyền đọc bộ nhớ tạm. Bạn hãy nhấn giữ vào ô địa chỉ rồi chọn "Dán" (Paste) nhé.');
+        });
+      } else {
+        input.focus();
+        alert('Bạn hãy nhấn giữ vào ô địa chỉ rồi chọn "Dán" (Paste) nhé.');
+      }
     }
 
     function clearAddressField(which) {
@@ -7700,6 +7905,9 @@
     function onAddressInput(which) {
       const text = document.getElementById(which).value.trim();
       clearTimeout(addressSearchTimers[which]);
+
+      if (text === 'Đang đọc vị trí từ link...' || text === 'Đang xác định địa chỉ...') return;
+      if (tryConsumeLinkOrCoords_(which, text)) return;
 
       if (text.length < 3) {
         hideSuggestList(which);
